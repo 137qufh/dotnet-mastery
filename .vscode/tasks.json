@@ -1,0 +1,49 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-probe-demo",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/chapters/00-environment/examples/ProbeDemo/ProbeDemo.csproj",
+        "--configuration",
+        "Debug"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "build-fundamentals-demo",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/chapters/01-fundamentals/examples/FundamentalsDemo/FundamentalsDemo.csproj",
+        "--configuration",
+        "Debug"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "test-solutions",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "test",
+        "--solution",
+        "DotNetMastery.slnx",
+        "--configuration",
+        "Debug",
+        "-p:CourseMode=Solution"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    }
+  ]
+}

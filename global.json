@@ -1,0 +1,15 @@
+{
+  // 11.0.1xx only. latestPatch accepts security patches (11.0.101, …) and
+  // rejects the next feature band (11.0.2xx), whose compiler can add warnings
+  // that this repo treats as errors. Verified against the .NET SDK resolver:
+  // https://learn.microsoft.com/dotnet/core/tools/global-json
+  "sdk": {
+    "version": "11.0.100",
+    "rollForward": "latestPatch",
+    "allowPrerelease": false,
+    "errorMessage": "需要 .NET SDK 11.0.100，或同一功能带里更高的补丁（11.0.1xx）。安装：https://dotnet.microsoft.com/download/dotnet/11.0 。本课程以 .NET 11（STS）和 C# 15 为准。"
+  },
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  }
+}
