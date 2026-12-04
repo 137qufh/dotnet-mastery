@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using DotNetMastery.Examples.Fundamentals;
@@ -98,6 +99,80 @@ finally
 }
 
 Expect("interp-inv", string.Create(CultureInfo.InvariantCulture, $"{1.5}"), "1.5");
+Expect("product-sum", (2 + 3 * 4).ToString(CultureInfo.InvariantCulture), "14");
+Expect("shift-add", (1 << 2 + 1).ToString(CultureInfo.InvariantCulture), "8");
+int shiftCount = 32;
+Expect("shift-mask", (1 << shiftCount).ToString(CultureInfo.InvariantCulture), "1");
+
+string literal = "hello-intern";
+string sameLiteral = "hello-intern";
+string folded = "hello-" + "intern";
+string concatenated = string.Concat("hello-", "intern");
+string unique = string.Concat("zz-", Guid.NewGuid().ToString("N"));
+Expect("intern-literals", object.ReferenceEquals(literal, sameLiteral) ? "same" : "different", "same");
+Expect("intern-folded", object.ReferenceEquals(literal, folded) ? "same" : "different", "same");
+Expect("intern-concat-ref", object.ReferenceEquals(literal, concatenated) ? "same" : "different", "different");
+Expect("intern-concat-eq", literal == concatenated ? "equal" : "different", "equal");
+Expect("intern-lookup-is-literal", object.ReferenceEquals(string.IsInterned(concatenated), literal) ? "yes" : "no", "yes");
+Expect("intern-lookup-is-concat", object.ReferenceEquals(string.IsInterned(concatenated), concatenated) ? "yes" : "no", "no");
+Expect("intern-unique", string.IsInterned(unique) is null ? "no" : "yes", "no");
+
+string emoji = char.ConvertFromUtf32(0x1F600);
+string acute = "e\u0301";
+string skin = "\U0001F44D\U0001F3FD";
+string family = "\U0001F468\u200D\U0001F469\u200D\U0001F467\u200D\U0001F466";
+Expect("runes-emoji", CountRunes(emoji).ToString(CultureInfo.InvariantCulture), "1");
+Expect("graphemes-acute", CountGraphemes(acute).ToString(CultureInfo.InvariantCulture), "1");
+Expect("runes-acute", CountRunes(acute).ToString(CultureInfo.InvariantCulture), "2");
+Expect("graphemes-skin", CountGraphemes(skin).ToString(CultureInfo.InvariantCulture), "1");
+Expect("runes-family", CountRunes(family).ToString(CultureInfo.InvariantCulture), "7");
+Expect("graphemes-family", CountGraphemes(family).ToString(CultureInfo.InvariantCulture), "1");
+
+var filterLog = new StringBuilder();
+try
+{
+    try
+    {
+        try
+        {
+            throw new InvalidOperationException("needle");
+        }
+        finally
+        {
+            filterLog.Append("inner-finally;");
+        }
+    }
+    catch (InvalidOperationException ex) when (Observe(ex, filterLog, "miss"))
+    {
+        filterLog.Append("caught-miss;");
+    }
+}
+catch (InvalidOperationException ex) when (Observe(ex, filterLog, "needle"))
+{
+    filterLog.Append("caught-outer;");
+}
+
+Expect("filter-order", filterLog.ToString(), "filter:miss;filter:needle;inner-finally;caught-outer;");
+
+long before = GC.GetAllocatedBytesForCurrentThread();
+int ignored = 1;
+_ = ignored;
+long afterReturn = GC.GetAllocatedBytesForCurrentThread();
+try
+{
+    throw new InvalidOperationException("cost");
+}
+catch (InvalidOperationException)
+{
+}
+
+long afterThrow = GC.GetAllocatedBytesForCurrentThread();
+Expect("throw-allocates", afterThrow - afterReturn > afterReturn - before ? "more" : "not-more", "more");
+
+Expect("il-add", ContainsOpcode(typeof(IlSamples).GetMethod(nameof(IlSamples.AddUnchecked))!, 0x58) ? "yes" : "no", "yes");
+Expect("il-add-ovf", ContainsOpcode(typeof(IlSamples).GetMethod(nameof(IlSamples.AddChecked))!, 0xD6) ? "yes" : "no", "yes");
+Expect("il-rethrow", ContainsPair(typeof(IlSamples).GetMethod(nameof(IlSamples.Rethrow))!, 0xFE, 0x1A) ? "yes" : "no", "yes");
+Expect("il-throw-ex-not-rethrow", ContainsPair(typeof(IlSamples).GetMethod(nameof(IlSamples.ThrowEx))!, 0xFE, 0x1A) ? "yes" : "no", "no");
 
 if (failures.Count > 0)
 {
@@ -198,3 +273,70 @@ static void Outer(bool rethrow)
 
 [MethodImpl(MethodImplOptions.NoInlining)]
 static void Inner() => throw new InvalidOperationException("boom");
+
+static bool Observe(Exception ex, StringBuilder log, string needle)
+{
+    log.Append("filter:").Append(needle).Append(';');
+    return ex.Message.Contains(needle, StringComparison.Ordinal);
+}
+
+static int CountRunes(string text)
+{
+    int count = 0;
+    foreach (System.Text.Rune _ in text.EnumerateRunes())
+    {
+        count++;
+    }
+
+    return count;
+}
+
+static int CountGraphemes(string text)
+{
+    var enumerator = StringInfo.GetTextElementEnumerator(text);
+    int count = 0;
+    while (enumerator.MoveNext())
+    {
+        count++;
+    }
+
+    return count;
+}
+
+static bool ContainsOpcode(MethodInfo? method, byte opcode)
+{
+    byte[]? bytes = method?.GetMethodBody()?.GetILAsByteArray();
+    if (bytes is null)
+    {
+        return false;
+    }
+
+    for (int i = 0; i < bytes.Length; i++)
+    {
+        if (bytes[i] == opcode)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static bool ContainsPair(MethodInfo? method, byte first, byte second)
+{
+    byte[]? bytes = method?.GetMethodBody()?.GetILAsByteArray();
+    if (bytes is null)
+    {
+        return false;
+    }
+
+    for (int i = 0; i < bytes.Length - 1; i++)
+    {
+        if (bytes[i] == first && bytes[i + 1] == second)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
