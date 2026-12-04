@@ -1,0 +1,7 @@
+<Project>
+  <!--
+    Reserved for targets that must run after a project file is read.
+    Chapter test projects choose Exercise vs Solution references themselves
+    so the switch stays visible in the file learners open.
+  -->
+</Project>

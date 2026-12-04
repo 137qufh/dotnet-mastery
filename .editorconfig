@@ -1,0 +1,31 @@
+root = true
+
+[*]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.{cmd,bat,ps1}]
+end_of_line = crlf
+
+[*.cs]
+indent_size = 4
+trim_trailing_whitespace = true
+
+# CA1510-CA1513 only rewrite `throw` into ThrowIfNull / ThrowIfNegative.
+# Chapters 0 and 1 teach the branch, so the helper is not mandatory here.
+dotnet_diagnostic.CA1510.severity = none
+dotnet_diagnostic.CA1511.severity = none
+dotnet_diagnostic.CA1512.severity = none
+dotnet_diagnostic.CA1513.severity = none
+
+# xUnit names use underscores. CA1861 flags one-shot assertion arrays.
+[**/tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1861.severity = none
+
+[*.md]
+trim_trailing_whitespace = false

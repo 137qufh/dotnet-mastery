@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CourseMode selects which project supplies DotNetMastery.Chapter00.
+    Empty means Exercise, so a learner's `dotnet test` hits the stubs.
+    CI passes -p:CourseMode=Solution and runs the same tests against solutions/.
+  -->
+  <PropertyGroup>
+    <RootNamespace>DotNetMastery.Chapter00.Tests</RootNamespace>
+    <AssemblyName>DotNetMastery.Chapter00.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <CourseMode Condition="'$(CourseMode)' == ''">Exercise</CourseMode>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(CourseMode)' == 'Exercise'">
+    <ProjectReference Include="..\..\..\exercises\ch00\Ch00.Exercises.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CourseMode)' == 'Solution'">
+    <ProjectReference Include="..\..\..\solutions\ch00\Ch00.Solutions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

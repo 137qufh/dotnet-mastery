@@ -1,0 +1,28 @@
+<Project>
+  <!--
+    Repository-wide floor. Individual projects still state their own identity
+    (TargetFramework, output type). This file is what stops a new project from
+    quietly relaxing nullable or analyzers.
+    https://learn.microsoft.com/dotnet/core/project-sdk/msbuild-props
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>15.0</LangVersion>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <IsPackable>false</IsPackable>
+    <NuGetAudit>true</NuGetAudit>
+  </PropertyGroup>
+
+  <!-- An empty CourseMode is "not a test switch". Typo values fail the build. -->
+  <Target Name="ValidateCourseMode" BeforeTargets="Restore;Build">
+    <Error
+      Condition="'$(CourseMode)' != '' and '$(CourseMode)' != 'Exercise' and '$(CourseMode)' != 'Solution'"
+      Text="CourseMode must be Exercise or Solution (got '$(CourseMode)')." />
+  </Target>
+</Project>

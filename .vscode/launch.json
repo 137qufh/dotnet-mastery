@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ProbeDemo",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-probe-demo",
+      "program": "${workspaceFolder}/chapters/00-environment/examples/ProbeDemo/bin/Debug/net11.0/ProbeDemo.dll",
+      "cwd": "${workspaceFolder}/chapters/00-environment/examples/ProbeDemo",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    },
+    {
+      "name": "FundamentalsDemo",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-fundamentals-demo",
+      "program": "${workspaceFolder}/chapters/01-fundamentals/examples/FundamentalsDemo/bin/Debug/net11.0/FundamentalsDemo.dll",
+      "cwd": "${workspaceFolder}/chapters/01-fundamentals/examples/FundamentalsDemo",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    }
+  ]
+}
