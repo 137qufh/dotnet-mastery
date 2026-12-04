@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>DotNetMastery.Chapter01</RootNamespace>
+    <AssemblyName>DotNetMastery.Chapter01</AssemblyName>
+  </PropertyGroup>
+</Project>
