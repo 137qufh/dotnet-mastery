@@ -2,20 +2,30 @@
 
 状态：**已完成**。
 
-这一章建立「能读、能改、能预测」的最小语言。类型系统、集合、LINQ、异步都还没到。练习和解答故意不用 LINQ，自检会拒绝 `.Where(`、`.Select(` 这一类调用。你如果写了，构建也许能过，自检不会过。仓库在解答上执行这条约束；你的练习项目没有这条扫描，但测试不会因为你用了 LINQ 就放宽行为。
+这一章建立「能预测表达式、字符串和对象在运行时会变成什么」的语言表面。类型系统、集合、LINQ、异步还没到。解答不用 LINQ，自检会拒绝 `.Where(`、`.Select(` 这一类调用。
+
+示例 [`FundamentalsDemo`](examples/FundamentalsDemo/Program.cs) 把整数除法、驻留、字素、异常筛选器的顺序、以及 `add` / `add.ovf` / `rethrow` 的操作码断言进同一次运行。它以 `FundamentalsDemo: ok` 结束。失败时退出码是 1。
 
 ## 阅读顺序
 
-1. [程序、变量、赋值](lessons/01-programs-and-variables.md)
-2. [整数、溢出、文化](lessons/02-numbers-and-culture.md)
-3. [控制流](lessons/03-control-flow.md)
-4. [方法](lessons/04-methods.md)
-5. [字符串](lessons/05-strings.md)
-6. [数组](lessons/06-arrays.md)
-7. [异常](lessons/07-exceptions.md)
-8. [对象，以及它和 int 的差别](lessons/08-objects.md)
-9. [检查点](lessons/09-checkpoint.md)
-10. [本章项目：锻坊日志内核](lessons/10-project-journal.md)
+1. [程序与变量](lessons/01-programs-and-variables.md)
+2. [运算符和优先级](lessons/02-operators-and-precedence.md)
+3. [整数和溢出](lessons/03-integers-and-overflow.md)
+4. [转换和文化](lessons/04-conversions-and-culture.md)
+5. [控制流](lessons/05-control-flow.md)
+6. [switch 表达式](lessons/06-switch-expressions.md)
+7. [方法](lessons/07-methods.md)
+8. [参数：ref、out、in、params](lessons/08-parameters.md)
+9. [字符串、相等、驻留](lessons/09-strings.md)
+10. [格式化和插值](lessons/10-formatting.md)
+11. [StringBuilder](lessons/11-stringbuilder.md)
+12. [Rune 和字素](lessons/12-unicode.md)
+13. [数组](lessons/13-arrays.md)
+14. [异常](lessons/14-exceptions.md)
+15. [类和属性](lessons/15-classes.md)
+16. [值和引用](lessons/16-values-and-references.md)
+17. [检查点](lessons/17-checkpoint.md)
+18. [项目：锻坊日志](lessons/18-project-journal.md)
 
 ## 动手
 
@@ -24,8 +34,8 @@ dotnet run --project chapters/01-fundamentals/examples/FundamentalsDemo
 dotnet test --project chapters/01-fundamentals/tests/Ch01.Tests.csproj
 ```
 
-示例以 `FundamentalsDemo: ok` 结束。失败时退出码是 1，仓库自检会抓住它。练习在 [`exercises/ch01`](../../exercises/ch01)，解答在 [`solutions/ch01`](../../solutions/ch01)。
+练习在 [`exercises/ch01`](../../exercises/ch01)，解答在 [`solutions/ch01`](../../solutions/ch01)。不传 `CourseMode` 时测试打在练习上，桩抛 `NotImplementedException`。
 
 ## 交给锻坊的一层
 
-内存里的工作日志：添加、按标签查找、汇总、改标题，以及一行文本的解析。没有数据库，没有 `List<T>` 的封装。数组怎么长大，要自己看见。第 3 章再把这件事收进集合类型。
+内存日志：添加、按标签查找、汇总、改标题、一行文本。星号题是检查过的表达式求值器、不变文化的定点格式化，以及按字素反转的 Unicode 工具。它们还不是服务的接口，它们是内核里不能算错的那几块。

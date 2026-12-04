@@ -1,57 +1,128 @@
 # 项目、解决方案，以及这个仓库
 
-## SDK 风格的项目文件
+SDK 风格的项目文件很短，短到容易以为「没有配置」。
+配置在两处：这个文件里写这个项目与别的项目的差别，[`Directory.Build.props`](../../../Directory.Build.props) 里写全仓库的底线。
+漏看第二处，就会以为可空和警告是某个项目自己打开的。
 
-[`ProbeDemo.csproj`](../examples/ProbeDemo/ProbeDemo.csproj) 只有一个属性组。`Microsoft.NET.Sdk` 把「编译所有 `.cs`、引用基础类库、找 NuGet」这些旧项目文件里的几十行 XML 收进了 SDK。你要写的是这个项目与别的项目的差别：
+## 把一个 csproj 走完
 
-- `OutputType` 为 `Exe` 才会有入口点。类库不写它。
-- `TargetFramework` 为 `net11.0`。[`Directory.Build.props`](../../../Directory.Build.props) 里也写了一遍。项目文件自己看得懂；仓库级文件保证新项目不会悄悄漏掉。
-- `RootNamespace` 和 `AssemblyName` 是身份。练习项目和解答项目必须使用同一个程序集名，测试才能对任意一边编译。
+[`ProbeDemo.csproj`](../examples/ProbeDemo/ProbeDemo.csproj) 只有一个属性组。
+`Microsoft.NET.Sdk` 把「编译所有 `.cs`、引用基础类库、找 NuGet」收进了 SDK。
+你要读的是差别：
 
-仓库级底线不放在每个 csproj 里复制：可空引用类型打开、警告当作错误、分析器级别 `latest`、模式 `Recommended`。这是 [`Directory.Build.props`](../../../Directory.Build.props)。有人新建项目时如果只记得写业务代码，这些仍然生效。
+- `OutputType` 为 `Exe` 才有入口。类库不写它。测试项目也写成 `Exe`，因为 Microsoft.Testing.Platform 把测试当成一个可执行文件启动，不再经过旧的 VSTest 宿主。
+- `TargetFramework` 为 `net11.0`。仓库级文件里也写了一遍。项目文件自己看得懂；仓库级文件保证新项目不会漏。
+- `RootNamespace` 和 `AssemblyName` 是身份。练习项目和解答项目必须是同一个程序集名，测试才能对任意一边编译。自检会读这两个 XML 元素并要求它们相等。
 
-`Recommended` 里有一组规则（CA1510–CA1513）要求把 `throw new ArgumentNullException` 改成 `ArgumentNullException.ThrowIfNull`。那种写法是真的，也更短。本章和第 1 章要看的是分支本身，所以 [`.editorconfig`](../../../.editorconfig) 把这四条关掉了。两种写法都能编译。参考解答用的是显式 `throw`，因为课文讲的就是它。
+仓库级底线：可空引用类型打开、警告当作错误、分析器 `latest` / `Recommended`。
+`Recommended` 里 CA1510–CA1513 要求把 `throw new ArgumentNullException` 写成 `ArgumentNullException.ThrowIfNull`。
+那种写法是真的，也更短。
+前两章要看的是分支本身，所以 [`.editorconfig`](../../../.editorconfig) 把这四条关掉了。
+两种写法都能编译。
+解答用显式 `throw`，因为课文讲的就是它。
 
-包版本集中在 [`Directory.Packages.props`](../../../Directory.Packages.props)。项目里的 `PackageReference` 不写版本号。现在只有两样：测试用的 `xunit.v3.mtp-v2` 4.0.3，自检解析语法树用的 `Microsoft.CodeAnalysis.CSharp` 5.12.0。版本是 2026-12-04 在 nuget.org 上看到的稳定版。SDK 11.0.100 的 `dotnet new xunit --xunit-version v3` 仍会写 3.2.2，那是模板落后于源，不是「3.2.2 才是正确版本」。`dotnet new xunit` 不带参数时仍默认 v2，模板自己把 v2 标成已弃用。
+包版本在 [`Directory.Packages.props`](../../../Directory.Packages.props)。
+项目里的 `PackageReference` 不写版本号。
+现在只有测试包和自检用的 Roslyn。
+中央管理的意义是：不会出现两个测试项目各写一个版本，然后还原时才发现冲突。
 
-## 解决方案是项目的名单
+## 解决方案是名单，不是编译器
 
-[`DotNetMastery.slnx`](../../../DotNetMastery.slnx) 把示例、练习、解答、章节测试和自检列在一起。`dotnet build` 解决方案会把它们都编译，包括你还没做的练习桩。桩能编译，是因为 `throw new NotImplementedException()` 是合法的方法体。
+[`DotNetMastery.slnx`](../../../DotNetMastery.slnx) 是 `dotnet new sln` 在这份 SDK 上生成的格式，不是老的 `.sln`。
+它列出示例、练习、解答、章节测试和自检。
+`dotnet build` 解决方案会把它们都编译，包括你还没做的桩。
+桩能编译，是因为 `throw new NotImplementedException()` 是合法方法体。
 
-## 同一套测试，两个被测项目
+添加测试项目时要加 `--include-references false`。
+否则 CLI 会把测试项目引用的练习再塞进解决方案文件夹，而那个练习已经在 `exercises/` 下，文件名冲突，添加失败。
+这是用这份 CLI 实际加项目时看到的行为。
 
-章节测试项目里的条件引用就是这门课的练习开关。以 [`Ch00.Tests.csproj`](../tests/Ch00.Tests.csproj) 为例：
+## 同一套测试，两个被测程序集
+
+[`Ch00.Tests.csproj`](../tests/Ch00.Tests.csproj) 里的条件引用就是练习开关：
 
 - 不传属性时 `CourseMode` 是 `Exercise`，引用 `exercises/ch00`。
 - `-p:CourseMode=Solution` 改为引用 `solutions/ch00`。
-- 别的取值会在构建时失败。空字符串只对非测试项目合法，那些项目不看这个开关。
+- 其他取值在构建时失败。空字符串只对非测试项目合法。
 
-两边的公开签名必须一致。`tests/self-check` 用 Roslyn 比对语法树：方法、构造函数和属性的公开形状要相同；练习里的方法体必须是且仅是 `throw new NotImplementedException();`；解答里不能留下这个桩。自检还检查每个练习文件都有同路径的解答、Markdown 相对链接指向仓库内真实路径、`chapters/**/examples` 下的项目能 `dotnet run` 并以退出码 0 结束。
-
-因此：
+两边的公开签名必须一致。
+`tests/self-check` 用 Roslyn 比对语法树：方法、构造函数、属性的公开形状相同；练习的方法体必须是且仅是 `throw new NotImplementedException();`；解答里不能留下这个桩。
+自检还检查同路径文件配对、Markdown 相对链接、示例能 `dotnet run` 并以退出码 0 结束。
 
 | 你在做什么 | 命令 |
 | --- | --- |
 | 做练习 | `dotnet test --project chapters/00-environment/tests/Ch00.Tests.csproj` |
-| 核对整仓解答（CI 也是这条） | `./scripts/test-solutions.sh` |
-| 确认提交上来的桩仍然失败 | `./scripts/expect-exercise-failure.sh` |
+| 核对解答 | `./scripts/test-solutions.sh` |
+| 确认桩仍然失败 | `./scripts/expect-exercise-failure.sh` |
 
-最后一条是给维护者的。它先构建练习模式，再要求测试退出码非 0。桩被换成能通过的实现时，这条会失败，避免答案进了 `exercises/` 还没人发现。
+第三条给维护者。
+它先构建练习模式，再要求测试退出码非 0。
+桩被换成能通过的实现时，这条失败。
+CI 在 Linux 和 Windows 上先跑解答，再跑这条。
+`main` 可以是绿的，同时练习的起点是红的。
+这不是矛盾。
+绿的是解答和自检。
 
-CI（[`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)）在 Linux 和 Windows 上先跑解答模式，再跑「桩必须失败」。`main` 保持绿色，同时练习的起点保持红色。
+## 顶层语句只有一个文件
 
-## 顶层语句只有一个文件能写
+`dotnet new console` 的 `Program.cs` 没有 `Main`。
+编译器把那些语句包进生成的入口。
+第二个文件再写顶层语句会得到 **CS8802**。
+这是在 SDK 11.0.100 上放两份顶层语句得到的错误号。
+类型放在别的文件，例如第 1 章示例的 [`Box.cs`](../../01-fundamentals/examples/FundamentalsDemo/Box.cs)。
+需要自己控制入口签名时再写显式 `Main`。
+测试入口由 xUnit 生成，不要再写一个。
 
-`dotnet new console` 的 `Program.cs` 没有 `Main`。编译器把那些语句包进一个生成的入口。一个项目里只能有一个编译单元包含顶层语句，第二个文件再写语句会得到 **CS8802**。这是在 SDK 11.0.100 上编译两份顶层语句得到的错误号。类型声明可以放在别的文件里，示例 [`Box.cs`](../../01-fundamentals/examples/FundamentalsDemo/Box.cs) 就是这样。需要自己控制入口签名时再写显式 `Main`，测试项目不用你写，xUnit 会生成入口。
+可空打开之后，把 `string?` 赋给 `string` 会得到 **CS8600**，并且因为警告当错误，构建失败。
+这不是运行时的 `NullReferenceException`。
+它发生在编译期。
+第 1 章会再遇到它。
+类型系统那一章才把可空引用类型讲完。
+本章只要求你不要用 `!` 把警告按掉来让练习「通过」。
 
-## 目录
+## 一次测试构建实际引用了谁
 
-```text
-chapters/     课文、示例、测试、项目说明
-exercises/    你要改的桩
-solutions/    参考解答
-tests/self-check
-capstone/     锻坊的终点说明，还没有实现
-```
+以第 0 章测试项目为例，MSBuild 求值顺序是：
 
-第 2 章往后的目录只有目标，没有练习。进度以根目录 README 的表为准。
+1. 读到 `CourseMode`。命令行没传时，项目文件把它设成 `Exercise`。
+2. `Exercise` 条件成立，`ProjectReference` 指向 `exercises/ch00/Ch00.Exercises.csproj`。
+3. `Solution` 条件不成立，解答项目不被这个测试引用。
+4. 解答项目如果在解决方案里，仍会被 `dotnet build` 解决方案编译，只是测试不调用它。
+
+所以「解决方案能编译」只证明桩和解答各自能编译。
+它不证明解答满足测试。
+那要 `CourseMode=Solution`。
+它也不证明桩仍然是桩。
+那要自检去看方法体是不是 `throw new NotImplementedException()`。
+
+三个检查回答三个问题，不要合成一个 `dotnet test`。
+
+| 命令 | 回答的问题 |
+| --- | --- |
+| `dotnet build DotNetMastery.slnx` | 桩、解答、示例、测试能不能编译 |
+| `dotnet test ... -p:CourseMode=Solution` | 解答的行为是否符合契约 |
+| `./scripts/expect-exercise-failure.sh` | 提交上来的练习是否仍会失败 |
+| `dotnet test tests/self-check` | 签名、链接、示例、桩的形状 |
+
+学习者日常只跑第一列里的章节测试，而且不传 `CourseMode`。
+红是起点。
+
+## 检查点
+
+1. 为什么练习和解答必须同名程序集？
+2. 默认 `dotnet test` 是红的，CI 为什么可以是绿的？
+3. CS8802 和 CS8600 分别在什么时候出现？
+4. 仓库级属性放在 Directory.Build.props 而不是每个 csproj，防的是什么？
+
+<details>
+<summary>答案</summary>
+
+1. 测试项目一次只引用其中一个。签名相同、程序集名相同，测试代码不用改。
+2. CI 传 `CourseMode=Solution`。学习者不传，打在桩上。
+3. CS8802：两个文件都有顶层语句。CS8600：可空分析认为你把可能为 null 的值交给了非空变量。
+4. 防新项目悄悄关掉可空或警告。底线不靠每个人记得复制。
+
+</details>
+
+下一课看编译器实际发出的 IL。
+项目文件只是把你送到编译器门口。
