@@ -1,2 +1,119 @@
-# dotnet-mastery
-.NET 宝典：从零到精英大师的系统课程，广度与深度兼具的练习 | The .NET mastery handbook
+# .NET 宝典
+
+从零写到能把运行时、框架和诊断放在同一个设计里的中文课程。练习要有数量，也要有做完之后仍然记得的难题。代码标识符用英文，课文用中文。
+
+这是课程的骨架和第 0、1 章，不是整本书。后面各章只有目标和它们在毕业设计里的位置。进度表在下面，没有把没写的章节标成已完成。
+
+## 版本
+
+核对日期：**2026-12-04**。
+
+| 事实 | 值 | 怎么核对的 |
+| --- | --- | --- |
+| 当前 STS | .NET 11.0.0，2026-11-10 发布，支持到 2028-11-14 | [.NET 支持政策](https://dotnet.microsoft.com/platform/support/policy/dotnet-core) |
+| 当前 LTS | .NET 10，补丁 10.0.15（2026-11-10），支持到 2028-11-14 | 同一页 |
+| 本仓库 SDK | 11.0.100，`rollForward` 为 `latestPatch`，不要预览版 | [`global.json`](global.json)，`dotnet --version` |
+| 语言 | C# 15.0 | `net11.0` 的默认值；`dotnet build -getProperty:LangVersion` 得到 `15.0` |
+| 测试 | xUnit v3，包 `xunit.v3.mtp-v2` 4.0.3，运行器 Microsoft.Testing.Platform | nuget.org；SDK 模板仍默认 v2，v3 模板还写着 3.2.2 |
+
+两条支持线的结束日现在落在同一天。选 LTS 不会比选当前 STS 多得到几年补丁。下载页把 .NET 11 标成推荐安装，默认语言是 C# 15（联合类型、`closed` 层次、带标签的 `break` / `continue`）。课程跟这一条，不维护第二套 `net10.0` 代码。企业留在 .NET 10 通常是依赖和变更窗口，不是日历。
+
+`latestPatch` 接受 11.0.1xx 的安全补丁，拒绝 11.0.2xx 功能带。功能带经常连着新的编译器警告，而本仓库把警告当成错误。
+
+## 为什么是这个顺序
+
+反馈回路先于语言。第 0 章结束时你能构建、运行、调试，并且知道失败的测试是练习的起点。
+
+语言的表面先于类型系统。类型系统里的反例（装箱、可变结构体、可空、穷尽的 `switch`）需要你已经读得懂控制流。集合和 LINQ 放在类型之后，因为它们就是泛型和接口；延迟执行则是后面所有「这段代码什么时候真正跑」的原型。
+
+内存紧跟集合：你刚写完会分配的查询，就去测量它。异步放在内存之后，因为状态机、`ValueTask` 和同步上下文只有在你分得清堆上有什么的时候才具体。元编程解释库里的魔法（特性、表达式树、源生成器）。运行时把 JIT、IL、AOT 和裁剪接上，并说明反射为什么和 Native AOT 冲突。
+
+测试的设计故意不放在最前。第 0 章和第 1 章已经用 xUnit 当裁判。第 8 章才讨论替身、属性测试和快照，那时你有异步、发布配置和失败模式可以测。ASP.NET Core 是这些机制的第一个大型宿主。数据放在 Web 之后，持久化才有应用服务可挂，而不是一个单独的玩具 `DbContext`。弹性和可观测性放在数据之后，因为它们需要一个会失败的依赖。诊断和发布收束这条链路。毕业设计不再引入新机制。
+
+Blazor、MAUI、桌面 UI 不在主线里。它们是界面栈。这门课走语言、运行时、服务器和数据。
+
+## 路线图
+
+| 章 | 标题 | 状态 | 锻坊加上的一层 |
+| --- | --- | --- | --- |
+| [00](chapters/00-environment/README.md) | 环境与工具链 | 已完成 | 启动自检 |
+| [01](chapters/01-fundamentals/README.md) | C# 基础 | 已完成 | 内存日志内核 |
+| [02](chapters/02-type-system/README.md) | 类型系统 | 未编写 | 封闭的领域类型 |
+| [03](chapters/03-collections-linq/README.md) | 集合、LINQ 与执行模型 | 未编写 | 报表查询与延迟执行 |
+| [04](chapters/04-memory-performance/README.md) | 内存、GC 与性能 | 未编写 | `Span<T>` 热路径和基准 |
+| [05](chapters/05-async-concurrency/README.md) | 异步、线程与并行 | 未编写 | 有界通道导入 |
+| [06](chapters/06-metaprogramming/README.md) | 反射、特性、源生成器、表达式树 | 未编写 | 审计描述的源生成器 |
+| [07](chapters/07-runtime/README.md) | JIT、IL、程序集、AOT、裁剪 | 未编写 | 探针的 AOT / 裁剪记录 |
+| [08](chapters/08-testing/README.md) | 测试 | 未编写 | 属性测试和快照 |
+| [09](chapters/09-aspnetcore/README.md) | ASP.NET Core | 未编写 | HTTP、gRPC、SignalR |
+| [10](chapters/10-data/README.md) | EF Core、Dapper、事务 | 未编写 | 持久化和迁移 |
+| [11](chapters/11-architecture/README.md) | 架构与分布式基础 | 未编写 | 重试、缓存、追踪 |
+| [12](chapters/12-diagnostics-deploy/README.md) | 诊断、容器、CI | 未编写 | 镜像和排障步骤 |
+| [毕业设计](capstone/README.md) | 锻坊 | 未编写 | 把上面的层收成一个服务 |
+
+每一章已完成时，都含课文、可运行示例、广度练习、带星号的难题、参考解答和本章项目。未编写的章只有目标。
+
+## 锻坊
+
+毕业设计是一个个人工程日志服务，不是最后才出现的新题目。第 0 章回答这台机器能不能编译，第 1 章在内存里把条目的不变量定下来。后面的章往同一份模型上加查询、性能、并发、宿主、数据库和诊断。终点的行为和评分在 [capstone/README.md](capstone/README.md)。
+
+## 怎么用
+
+安装 [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)。在仓库根目录：
+
+```bash
+dotnet --version
+dotnet run --project chapters/00-environment/examples/ProbeDemo
+dotnet run --project chapters/01-fundamentals/examples/FundamentalsDemo
+```
+
+两个示例都应退出码 0，并分别打印 `ProbeDemo: ok` 和 `FundamentalsDemo: ok`。
+
+做练习时改 `exercises/`，然后：
+
+```bash
+dotnet test --project chapters/01-fundamentals/tests/Ch01.Tests.csproj
+```
+
+不传 `CourseMode` 时测试引用练习。桩会抛 `NotImplementedException`，所以一开始是红的。这是起点。
+
+对照解答（不要抄进去再当成自己写的）：
+
+```bash
+dotnet test --project chapters/01-fundamentals/tests/Ch01.Tests.csproj -p:CourseMode=Solution
+```
+
+整仓健康检查，也是 CI 的第一条：
+
+```bash
+./scripts/test-solutions.sh
+```
+
+调试用 Debug 配置。[`.vscode/launch.json`](.vscode/launch.json) 指向两个示例的 Debug 输出。Release 会打开优化，局部变量可能对不上源码，第 0 章解释了这一点。
+
+## 仓库地图
+
+```text
+chapters/          课文、示例、章节测试
+exercises/         桩。方法体只有 NotImplementedException
+solutions/         参考解答。公开签名必须和练习一致
+tests/self-check/  签名、链接、示例、桩的形状
+capstone/          终点说明
+```
+
+测试项目如何在两边之间切换，写在第 0 章。[`CONTRIBUTING.md`](CONTRIBUTING.md) 是维护者的检查命令。[`docs/chapter-template.md`](docs/chapter-template.md) 是新章节的结构。
+
+自检在解答模式里一起跑：每个练习文件都有同路径解答、公开 API 一致、练习仍是桩、解答不是桩、Markdown 相对链接指向仓库内的文件、示例能跑完。CI 在 `ubuntu-latest` 和 `windows-latest` 上先跑解答模式，再确认练习模式确实失败。[`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+
+## 进度
+
+| 部分 | 课文 | 示例 | 练习与测试 | 解答 | 项目 |
+| --- | --- | --- | --- | --- | --- |
+| 第 0 章 环境 | 有 | 有 | 有 | 有 | 锻坊探针 |
+| 第 1 章 基础 | 有 | 有 | 有 | 有 | 日志内核 |
+| 第 2–12 章 | 无 | 无 | 无 | 无 | 只写了将要加的那一层 |
+| 毕业设计 | 无 | 无 | 无 | 无 | 只有行为和评分 |
+
+## 许可证
+
+[MIT](LICENSE)
