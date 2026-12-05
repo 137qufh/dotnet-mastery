@@ -1,23 +1,43 @@
 # 05 异步、线程与并行
 
-状态：**未编写**。
+状态：**已完成**。
 
-## 要建立的判断
+这一章测量线程池在被堵住时会发生什么，`async` 方法实际生成的状态机，以及有界通道怎样把背压变成等待而不是无限的队列。
+示例 [`AsyncDemo`](examples/AsyncDemo/Program.cs) 在自己的进程里做这些观察，以 `AsyncDemo: ok` 结束。
+失败时退出码是 1。
 
-`async` 方法是状态机。`await` 把方法在未完成的操作处切开，继续执行不一定回到原来的线程。`SynchronizationContext` 是这个「回哪里」的原因，在 UI 和经典 ASP.NET 上它真实存在，在 ASP.NET Core 请求路径上通常没有。把它当成永远存在或永远不存在，都会写出只在一种宿主里正确的代码。
+测试不使用 `Thread.Sleep`。
+时间相关的合同用 `FakeTimeProvider` 把时钟往前拨。
+取消、并发上限和「每一项恰好处理一次」都由任务和计数器锁住，不靠墙钟。
 
-`Task` 是操作的句柄。`ValueTask` 用来避免某些已经完成的路径上的分配，用错会把同一个实例 await 两次。`Channel<T>` 是有界或无界的生产者-消费者队列，取消和背压是它的一部分，不是事后加的标志位。
+## 阅读顺序
 
-`lock`、`SemaphoreSlim`、`Interlocked` 解决的是不同的共享。`Parallel` 和 PLINQ 会占用线程池，在持有锁或在异步方法里随意 `Parallel.For` 会把池耗尽。第 1 章的日志明确不是线程安全的，这一章给它一个说得清的并发边界。
+1. [线程和线程池](lessons/01-threads.md)
+2. [Task 和 ValueTask](lessons/02-valuetask.md)
+3. [async 状态机](lessons/03-state-machine.md)
+4. [同步上下文和 ConfigureAwait](lessons/04-context.md)
+5. [取消](lessons/05-cancellation.md)
+6. [异步异常](lessons/06-exceptions.md)
+7. [IAsyncEnumerable](lessons/07-async-enumerable.md)
+8. [锁、原子操作和内存模型](lessons/08-synchronization.md)
+9. [并发集合](lessons/09-concurrent.md)
+10. [Channel 和背压](lessons/10-channels.md)
+11. [Parallel 和 PLINQ](lessons/11-parallel.md)
+12. [TimeProvider](lessons/12-time.md)
+13. [检查点](lessons/13-checkpoint.md)
+14. [项目：有界通道导入](lessons/14-project-import.md)
 
-## 为什么放在内存之后、元编程之前
+## 动手
 
-状态机和 `ValueTask` 的代价是分配与生命周期。没有上一章，这些类型只是 API 列表。反射和源生成器要解释的库，很多是为了少做运行时反射、把工作挪到编译期，那需要你已经见过运行时的成本。
+```bash
+dotnet run --project chapters/05-async-concurrency/examples/AsyncDemo
+dotnet test --project chapters/05-async-concurrency/tests/Ch05.Tests.csproj
+```
+
+练习在 [`exercises/ch05`](../../exercises/ch05)，解答在 [`solutions/ch05`](../../solutions/ch05)。
 
 ## 交给锻坊的一层
 
-用有界通道导入一批日志：一个生产者、固定数量的工人、可取消。背压发生时生产者等待，而不是无界地堆内存。
-
-## 前置
-
-第 4 章的分配模型，第 3 章的序列。
+日志导入走 [`ImportPipeline<T>`](../../exercises/ch05/ImportPipeline.cs)。
+容量有限。生产者在通道满时等待。`CompleteAsync` 停止接收，并等已经接收的项被工人处理完。
+成功写入的项不会丢，也不会被处理两次。
