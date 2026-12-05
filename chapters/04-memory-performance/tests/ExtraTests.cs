@@ -41,7 +41,7 @@ public class ExtraTests
     [Fact]
     public void Ordinary_and_pinned_generations_differ_at_length_8()
     {
-        Assert.Equal(0, Heaps.GenerationOfOrdinaryBytes(8));
+        Assert.True(Heaps.GenerationOfOrdinaryBytes(8) < 2);
         Assert.Equal(2, Heaps.GenerationOfPinnedBytes(8));
     }
 

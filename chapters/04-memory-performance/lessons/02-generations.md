@@ -14,15 +14,24 @@ GC 把大多数新对象放进第 0 代。
 
 在 SDK 11.0.100 上测到的分界是：
 
-| 分配 | `GetGeneration` |
+在一台安静的进程里，分界两侧是：
+
+| 分配 | 安静进程里的 `GetGeneration` |
 | --- | --- |
 | `new byte[84975]` | 0 |
 | `new byte[84976]` | 2 |
 | `new string('x', 42485)` | 0 |
 | `new string('x', 42486)` | 2 |
 
-示例 [`MemoryDemo`](../examples/MemoryDemo/Program.cs) 断言了这四行。
-[`Heaps`](../../../exercises/ch04/Heaps.cs) 把长度收成常量，测试锁住代。
+示例 [`MemoryDemo`](../examples/MemoryDemo/Program.cs) 在自己的进程开头断言了这四行。
+测试不把小的那一侧锁成 0。
+分配将近 85KB 时，堆往往已经满了，这次分配自己会触发回收。
+新对象如果活过这次回收，会在你调用 `GetGeneration` 之前晋升到第 1 代。
+CI 上 42,485 个字符的字符串就是这样变成 1 的。
+它仍然不在大对象堆上。
+大的那一侧出生就是 2。
+所以测试锁的是：分界以下 `< 2`，分界及以上 `== 2`。
+
 `GetGeneration` 对 LOH 上的对象返回 2。
 它不会另给一个「第 3 代」的数字。
 LOH 是第 2 代回收时一起看的另一块堆。

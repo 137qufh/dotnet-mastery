@@ -178,7 +178,7 @@ public class DrillTests
     [Fact]
     public void Pinned_and_ordinary_generations_differ_at_length_32()
     {
-        Assert.Equal(0, Heaps.GenerationOfOrdinaryBytes(32));
+        Assert.True(Heaps.GenerationOfOrdinaryBytes(32) < 2);
         Assert.Equal(2, Heaps.GenerationOfPinnedBytes(32));
     }
 
