@@ -162,9 +162,11 @@ return 0;
 
 static async Task<string> CaptureAsync(bool continueOnCapturedContext)
 {
+    // Completing the task before this await is registered makes ConfigureAwait(false)
+    // continue inline on the current context. The awaiter below reports incomplete,
+    // hooks the real configured continuation, and only then completes the task.
     var pause = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-    ThreadPool.QueueUserWorkItem(static state => ((TaskCompletionSource)state!).SetResult(), pause);
-    await pause.Task.ConfigureAwait(continueOnCapturedContext);
+    await new ResumeAfterRegistration(pause, continueOnCapturedContext);
     return SynchronizationContext.Current?.ToString() ?? "none";
 }
 
@@ -196,6 +198,32 @@ static long Measure(int count, Func<object> body)
     }
 
     return GC.GetAllocatedBytesForCurrentThread() - before;
+}
+
+sealed class ResumeAfterRegistration : ICriticalNotifyCompletion
+{
+    private readonly TaskCompletionSource _pause;
+    private readonly bool _continueOnCapturedContext;
+
+    public ResumeAfterRegistration(TaskCompletionSource pause, bool continueOnCapturedContext)
+    {
+        _pause = pause;
+        _continueOnCapturedContext = continueOnCapturedContext;
+    }
+
+    public ResumeAfterRegistration GetAwaiter() => this;
+
+    public bool IsCompleted => false;
+
+    public void GetResult() => _pause.Task.GetAwaiter().GetResult();
+
+    public void OnCompleted(Action continuation) => UnsafeOnCompleted(continuation);
+
+    public void UnsafeOnCompleted(Action continuation)
+    {
+        _pause.Task.ConfigureAwait(_continueOnCapturedContext).GetAwaiter().UnsafeOnCompleted(continuation);
+        ThreadPool.UnsafeQueueUserWorkItem(static state => ((TaskCompletionSource)state!).SetResult(), _pause);
+    }
 }
 
 sealed class ProbeContext : SynchronizationContext

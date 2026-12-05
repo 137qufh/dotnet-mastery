@@ -21,7 +21,8 @@ configure-true=ui configure-false=none
 等待从线程池上完成之后，延续被 `Post` 回 `ui`，所以 `SynchronizationContext.Current` 又是这个上下文。
 `ConfigureAwait(false)` 不再投递。
 延续在完成通知所在的线程上继续，`Current` 是 `none`。
-[`ContextFlow.AfterYieldAsync`](../../../exercises/ch05/ContextFlow.cs) 做的是同一件事：造一个还没完成的任务，在池线程上完成它，再按参数决定要不要捕获。
+任务若在 `await` 时已经完成，`ConfigureAwait(false)` 不会换线程，代码仍在当前上下文里同步往下走。
+[`ContextFlow.AfterYieldAsync`](../../../exercises/ch05/ContextFlow.cs) 先把等待登记下来，再让另一个线程完成任务。
 测试把上下文换成名字是 `probe` 的实现，`true` 得到 `probe`，`false` 得到 `none`。
 当前线程上本来就没有上下文时，两个参数都得到 `none`。
 没有东西可恢复。
