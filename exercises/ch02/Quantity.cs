@@ -1,6 +1,6 @@
 namespace DotNetMastery.Chapter02;
 
-public readonly struct Quantity : IEquatable<Quantity>
+public readonly struct Quantity : IEquatable<Quantity>, IComparable<Quantity>
 {
     public Quantity(int amount, string unit)
     {
@@ -32,6 +32,31 @@ public readonly struct Quantity : IEquatable<Quantity>
     }
 
     public static bool operator !=(Quantity left, Quantity right)
+    {
+        throw new NotImplementedException();
+    }
+
+    public int CompareTo(Quantity other)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool operator <(Quantity left, Quantity right)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool operator >(Quantity left, Quantity right)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool operator <=(Quantity left, Quantity right)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static bool operator >=(Quantity left, Quantity right)
     {
         throw new NotImplementedException();
     }

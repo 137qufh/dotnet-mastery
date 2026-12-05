@@ -27,4 +27,16 @@ public static class NumberStats
     {
         throw new NotImplementedException();
     }
+
+    public static T Median<T>(T[] values)
+        where T : INumber<T>
+    {
+        throw new NotImplementedException();
+    }
+
+    public static T PopulationVariance<T>(T[] values)
+        where T : INumber<T>
+    {
+        throw new NotImplementedException();
+    }
 }

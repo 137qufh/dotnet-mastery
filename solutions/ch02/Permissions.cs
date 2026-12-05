@@ -30,4 +30,24 @@ public static class AccessRights
     {
         return value & ~flag;
     }
+
+    public static AccessRight Toggle(AccessRight value, AccessRight flag)
+    {
+        if (flag == AccessRight.None)
+        {
+            return value;
+        }
+
+        return value ^ flag;
+    }
+
+    public static AccessRight Intersect(AccessRight left, AccessRight right)
+    {
+        return left & right;
+    }
+
+    public static int BitCount(AccessRight value)
+    {
+        return int.PopCount((int)value);
+    }
 }

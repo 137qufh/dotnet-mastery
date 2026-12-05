@@ -25,4 +25,19 @@ public static class AccessRights
     {
         throw new NotImplementedException();
     }
+
+    public static AccessRight Toggle(AccessRight value, AccessRight flag)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static AccessRight Intersect(AccessRight left, AccessRight right)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static int BitCount(AccessRight value)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -11,48 +11,56 @@
 
 | 课 | 练习 |
 | --- | --- |
-| 复制和 ref struct | [StructDrills](../../../exercises/ch02/StructDrills.cs)、[SpanSums](../../../exercises/ch02/SpanSums.cs) |
-| 虚调用 | [Rectangle](../../../exercises/ch02/Shapes.cs) |
-| 记录 | [Money](../../../exercises/ch02/Money.cs) |
-| 泛型和 INumber&lt;T&gt; | [Generics](../../../exercises/ch02/Generics.cs)、[NumberStats](../../../exercises/ch02/NumberStats.cs) |
-| 可空 | [NullFlow](../../../exercises/ch02/NullFlow.cs) |
-| 模式 | [Matchers](../../../exercises/ch02/Matchers.cs) |
+| 复制和 ref struct | [Copies](../../../exercises/ch02/Copies.cs)、[StructDrills](../../../exercises/ch02/StructDrills.cs)、[SpanSums](../../../exercises/ch02/SpanSums.cs) |
+| 装箱 | [Boxes](../../../exercises/ch02/Boxes.cs) |
+| 虚调用和隐藏 | [Dispatch](../../../exercises/ch02/Dispatch.cs)、[Rectangle](../../../exercises/ch02/Shapes.cs) |
+| 接口、默认实现、变体 | [Contracts](../../../exercises/ch02/Contracts.cs) |
+| 记录 | [RecordDrills](../../../exercises/ch02/RecordDrills.cs)、[Money](../../../exercises/ch02/Money.cs) |
+| 泛型 | [GenericDrills](../../../exercises/ch02/GenericDrills.cs)、[Generics](../../../exercises/ch02/Generics.cs) |
+| 可空 | [NullAnnotations](../../../exercises/ch02/NullAnnotations.cs)、[NullFlow](../../../exercises/ch02/NullFlow.cs) |
+| 模式 | [PatternDrills](../../../exercises/ch02/PatternDrills.cs)、[Matchers](../../../exercises/ch02/Matchers.cs) |
 | 标志 | [AccessRights](../../../exercises/ch02/Permissions.cs) |
-| 相等 | [Quantity](../../../exercises/ch02/Quantity.cs) |
-| 运算符 | [Meters](../../../exercises/ch02/Meters.cs) |
-| 联合 | [Outcomes](../../../exercises/ch02/Outcomes.cs) |
+| 相等 | [Quantity](../../../exercises/ch02/Quantity.cs)、[Label](../../../exercises/ch02/Label.cs) |
+| 运算符 | [Percent](../../../exercises/ch02/Percent.cs)、[Meters](../../../exercises/ch02/Meters.cs) |
+| 联合 | [Signals](../../../exercises/ch02/Signals.cs)、[Outcomes](../../../exercises/ch02/Outcomes.cs) |
 
 ## 星号
 
 三题都要把这一章的合同写完，而不是只让一组测试变绿。
 
 **泛型统计。
-** [`NumberStats`](../../../exercises/ch02/NumberStats.cs) 在 `INumber<T>` 上做 `Sum`、`Min`、`Max`、`MeanTruncating`。
-一份循环同时服务 `int` 和 `double`。
-`MeanTruncating` 是 `Sum / T.CreateChecked(length)`。
-`[1, 2, 4]` 的平均是 2，不是 2.333。
-`[1.0, 2.0, 3.0]` 的平均是 2。
+** [`NumberStats`](../../../exercises/ch02/NumberStats.cs) 在 `INumber<T>` 上做 `Sum`、`Min`、`Max`、`MeanTruncating`、`Median`、`PopulationVariance`。
+同一份循环服务 `int`、`long`、`decimal`、`double`。
+加法和差值的平方放在 `checked` 里，装不下就抛 `OverflowException`。
+`MeanTruncating` 和偶数中位数都是 `T` 自己的除法：`[1, 2, 4]` 的平均是 2，`[-5, -2]` 是 -3，`1m` 和 `2m` 的平均是 1.5。
+`double` 的 `[0.1, 0.2]` 不是 0.15。
+总体方差除以 `n`，不是 `n - 1`。
+`[1, 2, 3]` 的 `int` 方差是 0，`decimal` 方差是 `2/3`。
+中位数先复制再排序，不改调用者的数组。
 空数组抛 `ArgumentException`。
 `null` 抛 `ArgumentNullException`。
-`Min` 不能从 `T.Zero` 起步，否则全负数会得到 0。
+`Min` 不能从 `T.Zero` 起步。
 
 **零装箱的值对象。
-** [`Quantity`](../../../exercises/ch02/Quantity.cs) 是只读结构体。
-单位 Trim，空白和 null 在构造时拒绝。
-相等看数量和单位，单位用 `Ordinal`。
-`kg` 和 `KG` 不相等。
-`==`、`!=`、`Equals(Quantity)`、`Equals(object)`、`GetHashCode` 五份必须一致。
-哈希用 `HashCode.Combine`。
-字典用一份 `10 kg` 当键，另一份 `10 kg` 必须能取回。
-预热之后，`EqualityComparer<Quantity>.Default.Equals` 的分配必须少于把值装箱再调用 `Equals(object)`。
+** [`Quantity`](../../../exercises/ch02/Quantity.cs) 和 [`Label`](../../../exercises/ch02/Label.cs) 是只读结构体。
+构造时 Trim，空白和 null 拒绝。
+相等和哈希用 `Ordinal`。
+`Quantity` 先比单位，再比数量，这不是单位换算。
+`==`、`!=`、`<`、`>`、`Equals(T)`、`Equals(object)`、`GetHashCode`、`CompareTo` 必须一致：相等当且仅当比较结果是 0，相等则哈希相同。
+字典能用 Trim 之后的另一份取回。
+预热之后，`EqualityComparer<T>.Default` 和 `Comparer<T>.Default` 的分配少于把值装箱再调用接口。
 
 **穷尽的结果。
 ** [`Outcomes`](../../../exercises/ch02/Outcomes.cs) 是 `union Outcome<T>(Success<T>, Failure)`。
 `Fail` 拒绝 null 和空白消息。
-`TryGet` 在成功时写出值并返回 true，失败时写出 default 并返回 false。
-`Describe` 用 switch 表达式，成功是 `ok:` 加值的文本，失败是 `err:` 加消息。
-不要加默认臂。
-表达式形式在这份 SDK 上已经穷尽。
+`Map` 和 `Bind` 在失败上不调用函数，并保留原来的消息。
+`Match` 只调用对应的那一臂。
+`Ensure` 可以把成功变成失败，但已经失败时不改消息、也不调用谓词。
+[`Signals`](../../../exercises/ch02/Signals.cs) 用同一个写法覆盖 `union Traffic` 和 `closed` 的开关状态。
+`Describe` 不要加默认臂。
+
+多步题把这些合在一起：[Checkout](../../../exercises/ch02/Checkout.cs) 按货币合计，[Quotes](../../../exercises/ch02/Quotes.cs) 用数量和百分比计价，[AccessPolicy](../../../exercises/ch02/AccessPolicy.cs) 在条目合法之后还要求 `Write`。
+空白标题仍然是 `blank-title`，不会被缺权限盖掉。
 
 ## 项目：EntryRules
 

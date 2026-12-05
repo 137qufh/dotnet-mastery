@@ -27,4 +27,27 @@ public static class Outcomes
     {
         throw new NotImplementedException();
     }
+
+    public static Outcome<TResult> Map<T, TResult>(Outcome<T> outcome, Func<T, TResult> projector)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Outcome<TResult> Bind<T, TResult>(Outcome<T> outcome, Func<T, Outcome<TResult>> next)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static TResult Match<T, TResult>(
+        Outcome<T> outcome,
+        Func<T, TResult> onSuccess,
+        Func<string, TResult> onFailure)
+    {
+        throw new NotImplementedException();
+    }
+
+    public static Outcome<T> Ensure<T>(Outcome<T> outcome, Func<T, bool> predicate, string message)
+    {
+        throw new NotImplementedException();
+    }
 }

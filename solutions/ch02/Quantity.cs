@@ -1,6 +1,6 @@
 namespace DotNetMastery.Chapter02;
 
-public readonly struct Quantity : IEquatable<Quantity>
+public readonly struct Quantity : IEquatable<Quantity>, IComparable<Quantity>
 {
     public Quantity(int amount, string unit)
     {
@@ -46,5 +46,37 @@ public readonly struct Quantity : IEquatable<Quantity>
     public static bool operator !=(Quantity left, Quantity right)
     {
         return !left.Equals(right);
+    }
+
+    public int CompareTo(Quantity other)
+    {
+        // Unit first, then amount. This clusters equal units; it does not convert them.
+        int unit = string.Compare(Unit, other.Unit, StringComparison.Ordinal);
+        if (unit != 0)
+        {
+            return unit;
+        }
+
+        return Amount.CompareTo(other.Amount);
+    }
+
+    public static bool operator <(Quantity left, Quantity right)
+    {
+        return left.CompareTo(right) < 0;
+    }
+
+    public static bool operator >(Quantity left, Quantity right)
+    {
+        return left.CompareTo(right) > 0;
+    }
+
+    public static bool operator <=(Quantity left, Quantity right)
+    {
+        return left.CompareTo(right) <= 0;
+    }
+
+    public static bool operator >=(Quantity left, Quantity right)
+    {
+        return left.CompareTo(right) >= 0;
     }
 }
