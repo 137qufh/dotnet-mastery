@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>DotNetMastery.Chapter07.Tests</RootNamespace>
+    <AssemblyName>DotNetMastery.Chapter07.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <CourseMode Condition="'$(CourseMode)' == ''">Exercise</CourseMode>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(CourseMode)' == 'Exercise'">
+    <ProjectReference Include="..\..\..\exercises\ch07\Ch07.Exercises.csproj" />
+    <ProjectReference Include="..\..\..\exercises\ch07-trim\Ch07.Trim.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CourseMode)' == 'Solution'">
+    <ProjectReference Include="..\..\..\solutions\ch07\Ch07.Solutions.csproj" />
+    <ProjectReference Include="..\..\..\solutions\ch07-trim\Ch07.Trim.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
