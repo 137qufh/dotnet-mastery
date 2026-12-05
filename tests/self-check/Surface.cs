@@ -47,6 +47,11 @@ internal static class Surface
         var failures = new List<string>();
         foreach (BaseMethodDeclarationSyntax method in root.DescendantNodes().OfType<BaseMethodDeclarationSyntax>())
         {
+            if (method.Body is null && method.ExpressionBody is null)
+            {
+                continue;
+            }
+
             bool stub = IsStub(method);
             if (mustBeStub && !stub)
             {
@@ -113,7 +118,25 @@ internal static class Surface
             EnumDeclarationSyntax => "enum",
             _ => "class",
         };
-        return Join(Modifiers(type.Modifiers), kind, prefix + type.Identifier.ValueText);
+        string parameters = string.Empty;
+        if (type is RecordDeclarationSyntax recordType && recordType.ParameterList is not null)
+        {
+            parameters = Parameters(recordType.ParameterList);
+        }
+        string enums = type is EnumDeclarationSyntax enumType ? " " + EnumMembers(enumType) : string.Empty;
+        return Join(Modifiers(type.Modifiers), kind, prefix + type.Identifier.ValueText + parameters) + enums;
+    }
+
+    private static string EnumMembers(EnumDeclarationSyntax enumType)
+    {
+        var parts = new List<string>();
+        foreach (EnumMemberDeclarationSyntax member in enumType.Members)
+        {
+            string value = member.EqualsValue is null ? string.Empty : member.EqualsValue.Value.ToString();
+            parts.Add(value.Length == 0 ? member.Identifier.ValueText : member.Identifier.ValueText + "=" + value);
+        }
+
+        return "{" + string.Join(",", parts) + "}";
     }
 
     private static string DescribeMember(MemberDeclarationSyntax member, string prefix)
@@ -124,6 +147,11 @@ internal static class Surface
                 return Join(Modifiers(method.Modifiers), method.ReturnType.ToString(), prefix + method.Identifier.ValueText + Parameters(method.ParameterList));
             case ConstructorDeclarationSyntax ctor when IsPublic(ctor.Modifiers):
                 return Join(Modifiers(ctor.Modifiers), prefix.TrimEnd('.') + Parameters(ctor.ParameterList));
+            case OperatorDeclarationSyntax op when IsPublic(op.Modifiers):
+                return Join(Modifiers(op.Modifiers), op.ReturnType.ToString(), prefix + "operator " + op.OperatorToken.Text + Parameters(op.ParameterList));
+            case ConversionOperatorDeclarationSyntax conversion when IsPublic(conversion.Modifiers):
+                string word = conversion.ImplicitOrExplicitKeyword.Text;
+                return Join(Modifiers(conversion.Modifiers), word, "operator", conversion.Type.ToString(), Parameters(conversion.ParameterList));
             case PropertyDeclarationSyntax property when IsPublic(property.Modifiers):
                 return Join(Modifiers(property.Modifiers), property.Type.ToString(), prefix + property.Identifier.ValueText, "{ " + Accessors(property) + " }");
             default:

@@ -14,6 +14,13 @@
   <Folder Name="/chapters/01-fundamentals/tests/">
     <Project Path="chapters/01-fundamentals/tests/Ch01.Tests.csproj" />
   </Folder>
+  <Folder Name="/chapters/02-type-system/" />
+  <Folder Name="/chapters/02-type-system/examples/">
+    <Project Path="chapters/02-type-system/examples/TypeSystemDemo/TypeSystemDemo.csproj" />
+  </Folder>
+  <Folder Name="/chapters/02-type-system/tests/">
+    <Project Path="chapters/02-type-system/tests/Ch02.Tests.csproj" />
+  </Folder>
   <Folder Name="/exercises/" />
   <Folder Name="/exercises/ch00/">
     <Project Path="exercises/ch00/Ch00.Exercises.csproj" />
@@ -21,12 +28,18 @@
   <Folder Name="/exercises/ch01/">
     <Project Path="exercises/ch01/Ch01.Exercises.csproj" />
   </Folder>
+  <Folder Name="/exercises/ch02/">
+    <Project Path="exercises/ch02/Ch02.Exercises.csproj" />
+  </Folder>
   <Folder Name="/solutions/" />
   <Folder Name="/solutions/ch00/">
     <Project Path="solutions/ch00/Ch00.Solutions.csproj" />
   </Folder>
   <Folder Name="/solutions/ch01/">
     <Project Path="solutions/ch01/Ch01.Solutions.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch02/">
+    <Project Path="solutions/ch02/Ch02.Solutions.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/self-check/">
