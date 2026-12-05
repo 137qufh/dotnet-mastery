@@ -49,6 +49,14 @@
   <Folder Name="/chapters/06-metaprogramming/tests/">
     <Project Path="chapters/06-metaprogramming/tests/Ch06.Tests.csproj" />
   </Folder>
+  <Folder Name="/chapters/07-runtime/" />
+  <Folder Name="/chapters/07-runtime/examples/">
+    <Project Path="chapters/07-runtime/examples/RuntimeDemo/RuntimeDemo.csproj" />
+    <Project Path="chapters/07-runtime/examples/AotProbe/AotProbe.csproj" />
+  </Folder>
+  <Folder Name="/chapters/07-runtime/tests/">
+    <Project Path="chapters/07-runtime/tests/Ch07.Tests.csproj" />
+  </Folder>
   <Folder Name="/exercises/" />
   <Folder Name="/exercises/ch00/">
     <Project Path="exercises/ch00/Ch00.Exercises.csproj" />
@@ -77,6 +85,12 @@
   <Folder Name="/exercises/ch06-fix/">
     <Project Path="exercises/ch06-fix/Ch06.Fix.csproj" />
   </Folder>
+  <Folder Name="/exercises/ch07/">
+    <Project Path="exercises/ch07/Ch07.Exercises.csproj" />
+  </Folder>
+  <Folder Name="/exercises/ch07-trim/">
+    <Project Path="exercises/ch07-trim/Ch07.Trim.csproj" />
+  </Folder>
   <Folder Name="/solutions/" />
   <Folder Name="/solutions/ch00/">
     <Project Path="solutions/ch00/Ch00.Solutions.csproj" />
@@ -104,6 +118,12 @@
   </Folder>
   <Folder Name="/solutions/ch06-fix/">
     <Project Path="solutions/ch06-fix/Ch06.Fix.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch07/">
+    <Project Path="solutions/ch07/Ch07.Solutions.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch07-trim/">
+    <Project Path="solutions/ch07-trim/Ch07.Trim.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/self-check/">

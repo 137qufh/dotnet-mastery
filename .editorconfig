@@ -39,5 +39,12 @@ dotnet_diagnostic.CA1305.severity = none
 dotnet_diagnostic.CA1822.severity = none
 dotnet_diagnostic.CA1859.severity = none
 
+[chapters/07-runtime/tests/**.cs]
+dotnet_diagnostic.xUnit1051.severity = none
+dotnet_diagnostic.CA1305.severity = none
+dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.CA1859.severity = none
+dotnet_diagnostic.CA1861.severity = none
+
 [*.md]
 trim_trailing_whitespace = false
