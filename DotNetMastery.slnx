@@ -28,6 +28,13 @@
   <Folder Name="/chapters/03-collections-linq/tests/">
     <Project Path="chapters/03-collections-linq/tests/Ch03.Tests.csproj" />
   </Folder>
+  <Folder Name="/chapters/04-memory-performance/" />
+  <Folder Name="/chapters/04-memory-performance/examples/">
+    <Project Path="chapters/04-memory-performance/examples/MemoryDemo/MemoryDemo.csproj" />
+  </Folder>
+  <Folder Name="/chapters/04-memory-performance/tests/">
+    <Project Path="chapters/04-memory-performance/tests/Ch04.Tests.csproj" />
+  </Folder>
   <Folder Name="/exercises/" />
   <Folder Name="/exercises/ch00/">
     <Project Path="exercises/ch00/Ch00.Exercises.csproj" />
@@ -41,6 +48,9 @@
   <Folder Name="/exercises/ch03/">
     <Project Path="exercises/ch03/Ch03.Exercises.csproj" />
   </Folder>
+  <Folder Name="/exercises/ch04/">
+    <Project Path="exercises/ch04/Ch04.Exercises.csproj" />
+  </Folder>
   <Folder Name="/solutions/" />
   <Folder Name="/solutions/ch00/">
     <Project Path="solutions/ch00/Ch00.Solutions.csproj" />
@@ -53,6 +63,9 @@
   </Folder>
   <Folder Name="/solutions/ch03/">
     <Project Path="solutions/ch03/Ch03.Solutions.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch04/">
+    <Project Path="solutions/ch04/Ch04.Solutions.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/self-check/">

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>DotNetMastery.Chapter04.Tests</RootNamespace>
+    <AssemblyName>DotNetMastery.Chapter04.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <CourseMode Condition="'$(CourseMode)' == ''">Exercise</CourseMode>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(CourseMode)' == 'Exercise'">
+    <ProjectReference Include="..\..\..\exercises\ch04\Ch04.Exercises.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CourseMode)' == 'Solution'">
+    <ProjectReference Include="..\..\..\solutions\ch04\Ch04.Solutions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
