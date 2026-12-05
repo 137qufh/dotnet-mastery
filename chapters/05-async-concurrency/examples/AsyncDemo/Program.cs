@@ -111,11 +111,16 @@ void Remember(object? _, UnobservedTaskExceptionEventArgs args)
 }
 
 TaskScheduler.UnobservedTaskException += Remember;
-Forget();
-GC.Collect();
-GC.WaitForPendingFinalizers();
-GC.Collect();
-GC.WaitForPendingFinalizers();
+// The task must be faulted, and the method that held it must have returned,
+// before a collection can finalize it. Collecting while Task.Run is still
+// queued leaves the task rooted, so the event never fires.
+StartUnobserved();
+for (int i = 0; i < 8 && unobserved is null; i++)
+{
+    GC.Collect();
+    GC.WaitForPendingFinalizers();
+}
+
 TaskScheduler.UnobservedTaskException -= Remember;
 Console.WriteLine("unobserved-type=" + (unobserved?.GetType().Name ?? "none"));
 if (unobserved is AggregateException aggregate)
@@ -163,9 +168,17 @@ static async Task<string> CaptureAsync(bool continueOnCapturedContext)
     return SynchronizationContext.Current?.ToString() ?? "none";
 }
 
-static void Forget()
+[MethodImpl(MethodImplOptions.NoInlining)]
+static void StartUnobserved()
 {
-    _ = Task.Run(static () => throw new InvalidOperationException("lost"));
+    Task task = Task.Run(static () => throw new InvalidOperationException("lost"));
+    // IsFaulted does not read Exception, so the failure stays unobserved.
+    // Returning drops the only local root. The caller then collects.
+    SpinWait spin = default;
+    while (!task.IsFaulted)
+    {
+        spin.SpinOnce();
+    }
 }
 
 static long Measure(int count, Func<object> body)

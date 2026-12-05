@@ -29,6 +29,21 @@
 测试只断言它不是 `Cached`。
 具体是 `Modified` 还是 `New`，随编译器对语法树替换的判断变化，不写死。
 
+## 两本字典，不是一个名字
+
+打开跟踪之后，结果上有两本字典。
+`TrackedSteps` 是管道中间步骤。
+这次能看见的键包括 `AuditModels`，还有 `ForAttributeWithMetadataName` 自己的内部步骤，名字里带 `compilationAndGroupedNodes` 和 `result_ForAttributeWithMetadataName`。
+`TrackedOutputSteps` 只有真正登记过输出的步骤。
+我们的 `RegisterSourceOutput` 在这本字典里叫 `SourceOutput`，不叫 `AuditModels`。
+测试曾经用 `AuditModels` 去索引 `TrackedOutputSteps`，键不存在。
+无关编辑之后，两本字典里我们关心的那一项都是 `IncrementalStepRunReason.Cached`。
+`Cached` 表示这一步的输出对象被原样留下，比较函数认为输入没变。
+`New` 是第一次运行，之前没有缓存。
+测试不断言第一次是 `New`。
+新建一个 `GeneratorDriver` 再跑，缓存是空的，第二次仍会像第一次。
+必须把 `RunGenerators` 的返回值赋回同一个 `driver`。
+
 ## 为什么这值得测
 
 生成器作者最容易犯的错是在 `Select` 里 `new` 一个没有值相等的类。
@@ -64,16 +79,6 @@
 本章把过滤写在 `WithTrackingName` 之前。
 空模型不会进入名为 `AuditModels` 的那一步。
 测试因此能对 `Single()` 的输出谈 `Cached`，而不是在一堆空输出里找那一个。
-
-第一次运行的原因通常是 `New`，因为之前没有缓存。
-测试丢弃第一次的原因，只看编辑之后的第二次。
-把第一次也断言成 `Cached` 会失败，那不是回归。
-编辑必须发生在同一次 `GeneratorDriver` 上。
-新建一个驱动等于丢掉缓存，第二次仍会像第一次。
-测试复用 `driver` 变量，就是在使用增量运行。
-
-驱动是有状态的。丢掉它再创建，就没有上一次的输出可以比较。
-测试变量 `driver` 被重新赋值成 `RunGenerators` 的返回值，缓存留在这个对象上。
 
 ## 常见错误
 

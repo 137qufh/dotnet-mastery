@@ -35,7 +35,13 @@ await-type=InvalidOperationException await-msg=alpha inners=2
 ## 未观察的任务
 
 没人 `await`、也没人读 `Exception` 的失败任务，会在被回收时触发 `TaskScheduler.UnobservedTaskException`。
-示例故意丢掉一个抛 `InvalidOperationException("lost")` 的 `Task.Run`，然后强制回收：
+示例把 `Task.Run` 放进一个不会被内联的方法里。
+那个方法等到 `IsFaulted` 才返回。
+读 `IsFaulted` 不会访问 `Exception`，所以失败仍然算未观察。
+方法返回后，唯一的局部引用消失，任务才变得可回收。
+如果在 `Task.Run` 还排在池里时就 `GC.Collect`，任务仍被池根着，终结器不会跑，事件就是 `none`。
+Ubuntu 上的自检曾经因此失败，Windows 上任务碰巧已经跑完。
+等它进入失败状态再回收，两次系统才一致：
 
 ```text
 unobserved-type=AggregateException

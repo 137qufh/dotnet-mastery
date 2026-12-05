@@ -28,6 +28,38 @@
 null 的表达式在访问之前抛 `ArgumentNullException`。
 空的访问没有意义，也不该返回一棵默认树假装成功。
 
+## 这次改写之后树长什么样
+
+`Expression.ToString()` 不是稳定的公开格式，但这次运行的结果把结构说清楚了。
+对 `value => (value + 2) + 3` 调用 `ReplaceAdds`，打印出来是：
+
+```text
+original=((value + 2) + 3)
+rewritten=((value - 2) - 3)
+node=Subtract
+left=Subtract
+value=5
+```
+
+根节点的 `NodeType` 是 `Subtract`。
+左孩子也是 `Subtract`，不是还留着的 `Add`。
+对 10 求值是 5，也就是 `10 - 2 - 3`，不是 `10 - (2 - 3)`。
+访问器换了运算符，没有改结合性。
+左结合的减法不能再交换。
+
+`Visit` 按 `NodeType` 分发到 `VisitBinary`、`VisitConstant`、`VisitParameter`。
+加法是二元节点，所以只有 `VisitBinary` 需要重写。
+常量和参数走基类，原样返回。
+`AddChecked` 是另一种 `NodeType`。
+这个访问器只认 `ExpressionType.Add`。
+`checked` 上下文里的加法不会被换成减。
+合同如此：只替换不检查溢出的加。
+用户定义运算符的 `Add` 还带一个 `Method`。
+`Expression.Subtract(left, right)` 不保留那个方法。
+两个 `int` 没有用户定义的加，所以这次没有这个问题。
+如果操作数是你自己的结构体，而它只重载了 `+`，换成 `Subtract` 会在 `Compile` 时失败。
+改写要保持类型，也要保持有没有对应的运算符。
+
 ## 访问器的形状
 
 `Visit` 可能收到 null 子节点，例如一元运算的某些形式。
@@ -75,9 +107,7 @@ null 的表达式在访问之前抛 `ArgumentNullException`。
 本章的测试不依赖引用相等，它编译后看数值。数值错了，替换就没有发生。
 
 访问器是深度优先。左子树先于右子树。对加法的交换律没有影响，对有副作用的方法调用会有影响。
-本章的节点是参数和常量，没有副作用，所以顺序只影响树的形状，不影响 `10 - 2 - 3` 这个结果。
-
-左结合的减法不能再交换。`10 - 2 - 3` 是 5，不是 `10 - (2 - 3)`。访问器保持原来的结合性，只换运算符。
+本章的节点是参数和常量，没有副作用，所以顺序只影响树的形状，不影响结果。
 
 ## 常见错误
 

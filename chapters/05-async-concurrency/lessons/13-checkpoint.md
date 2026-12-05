@@ -26,7 +26,7 @@
 `configure-true=ui`，`configure-false=none`。
 单线程上下文上 `Wait(300)` 的结果是 `blocked`。
 `await Task.WhenAll` 抛出 `alpha`，`Exception` 里仍有 2 个内部异常。
-丢掉的任务在强制回收之后以 `AggregateException` / `InvalidOperationException lost` 出现。
+丢掉的任务先进入失败状态并且不再被引用，强制回收之后以 `AggregateException` / `InvalidOperationException lost` 出现。
 
 3. `<>1__state` 存的是什么？
 4. 为什么 ASP.NET Core 上 `.Result` 不一定死锁，却仍然危险？

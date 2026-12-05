@@ -30,11 +30,53 @@ warning IL2070: 'this' argument does not satisfy
 找不到的名字返回 null，不抛。
 null 类型和空名字在进入反射之前被拒绝。
 
-`typeof(string)` 这种编译期可见的类型，链接器知道全部公共方法。
-警告出现在 `Type` 来自参数、字段或返回值，而那个来源没有同样标注的时候。
-你不能在一个未标注的 `Type` 上调用 `GetMethod`，然后假装标注了局部变量。
-标注必须从入口传到使用点，分析器沿赋值跟踪。
-这就是警告里 “source value must declare at least the same requirements” 的意思。
+## 数据流，不是一个特性贴在调用上
+
+完整的警告还有后半句，上面为了换行把它截开了。一次 `IsAotCompatible` 类库构建的原文是：
+
+```text
+warning IL2070: 'this' argument does not satisfy
+'DynamicallyAccessedMemberTypes.PublicMethods' in call to
+'System.Type.GetMethod(String)'. The parameter 'type' of method
+'Lookup.Unsafe(Type, String)' does not have matching annotations.
+The source value must declare at least the same requirements as
+those declared on the target location it is assigned to.
+```
+
+`GetMethod` 的 `this` 自己要求 `PublicMethods`。
+这不是 `RequiresUnreferencedCode` 那种 IL2026。
+IL2026 表示「这个方法用了反射，调用者请小心」。
+IL2070 表示「你把一个没有标注的值，赋给了一个已经标明要保留哪些成员的位置」。
+源是参数 `type`。
+目标是 `GetMethod` 的接收者。
+分析器沿赋值看。
+局部变量加标注没有用，如果写进它的那个参数仍然没有标注。
+标注必须出现在值进入方法的那个参数、字段或返回值上，一路不断。
+
+同一个文件里，参数写成
+
+```csharp
+public static MethodInfo? Safe(
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type,
+    string name) => type.GetMethod(name);
+```
+
+构建输出里没有第二条 IL2070。
+调用 `Safe` 的人如果传入一个未标注的 `Type` 变量，警告会移到那个调用点。
+`typeof(string)` 这种常量类型，分析器知道公共方法都在，所以测试里的直接调用不再报警。
+名字是常量也救不了未标注的变量。
+链接器不会因为你写了 `"ToUpperInvariant"` 就只保留这一个方法，当类型要到运行时才知道的时候。
+
+成员种类可以按位组合。
+`PublicMethods` 只覆盖公共方法。
+再去读一个字段，就会再要 `PublicFields`。
+`All` 几乎等于这个类型不参与裁剪。
+`TrimSafe` 只做 `GetMethod`，所以只标 `PublicMethods`。
+
+同一个可执行文件加上 `IsAotCompatible`，这一次 `dotnet build` 是 0 条警告。
+应用的裁剪分析和库不一样。
+库会被别人以裁剪方式引用，警告要在库项目里看。
+「我的 exe 很安静」不能证明 `GetMethod` 安全。
 
 ## 标注不是万能的
 
@@ -42,14 +84,7 @@ null 类型和空名字在进入反射之前被拒绝。
 类型很大时，这比你真正调用的那一个方法多留很多。
 能写死的调用就不要反射。
 `UnsafeAccessor` 和源生成器都比「保留所有公共方法」精确。
-`All` 这个成员种类几乎等于不裁这个类型。
-只在你确实要按任意名字查找时才用这么宽的标注。
-
-分析器在类库标了 `IsAotCompatible` 时运行。
-普通的可执行文件这一次构建没有报 IL2070，因为应用的裁剪分析和库不一样。
-不要用「我的 exe 没警告」证明反射是安全的。
-库会被别人以裁剪方式引用。
-警告要在库项目里看。
+只在你确实要按任意名字查找时才用 `All`。
 
 字符串名字仍然可以写错。
 标注保证方法还在程序集里，不保证字符串和某个方法匹配。
@@ -63,15 +98,6 @@ AOT 没有把这个 null 变成编译错误。
 你不能把这个 `Type` 再传给一个要求 `PublicFields` 或 `All` 的方法，除非调用点也有那些成员。
 分析器比较的是要求的集合，不是「你已经标过一次就够了」。
 `TrimSafe.PublicMethod` 只调用 `GetMethod`，所以 `PublicMethods` 正好对齐。
-如果它还要读一个字段，警告会要求把 `PublicFields` 也加到参数上。
-需要几种就标几种，用按位或组合。
-不要为了省事标 `All`，除非这个方法真的按任意成员种类反射。
-
-字符串参数 `name` 没有标注。
-链接器不会因为名字是常量就只保留那一个方法，当 `Type` 不是编译期常量的时候。
-调用方如果总是写 `PublicMethod(typeof(string), "ToUpperInvariant")`，两个参数都是常量，分析器往往能看穿。
-一旦 `Type` 来自变量，常量名字也救不了未标注的类型。
-这就是库方法必须把要求写在签名上的原因。
 
 `UnconditionalSuppressMessage` 可以压掉 IL2070，但要写理由。
 没有理由的抑制和 pragma 一样，会在裁剪后变成 null。

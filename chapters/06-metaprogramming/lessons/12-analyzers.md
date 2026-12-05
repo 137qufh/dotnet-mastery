@@ -30,6 +30,28 @@ RS1038 说的就是这件事。
 抑制的原因写在项目文件里：测试在进程内创建分析器，不把它交给 `csc` 加载。
 你若要把修复发布成分析器包，应拆项目，而不是把抑制原样抄进产品。
 
+## 语法节点不够，还要符号
+
+`Result` 这三个字母在语法上只是一个标识符。
+`box.Result` 和 `task.Result` 的语法树形状相同，都是 `SimpleMemberAccessExpression`。
+分析器先看 `Identifier.ValueText == "Result"`，这是便宜的过滤。
+然后用 `SemanticModel.GetTypeInfo` 看接收者的类型。
+类型的原始定义在 `System.Threading.Tasks`，名字是 `Task` 或 `ValueTask`，才报告。
+`Task<int>` 的 `OriginalDefinition` 仍是 `Task<T>`，名字还是 `Task`。
+所以泛型任务和非泛型任务走同一条判断。
+`Box.Result` 的类型是 `int`，到这里就返回。
+诊断的位置标在标识符 `Result` 上，不是整段 `task.Result`。
+波浪线只画在这个词下面。
+消息模板里的 `{0}` 是接收者的源码，所以读到的是 `task.Result`，不是类型的显示名。
+
+构建这个项目时，分析器规则本身也响过。
+`Initialize` 里如果没有 `ConfigureGeneratedCodeAnalysis` 和 `EnableConcurrentExecution`，扩展规则报 RS1025 和 RS1026。
+诊断 id 没有写进 `AnalyzerReleases.Unshipped.md` 时，RS2008 拒绝编译。
+类上缺 `DiagnosticAnalyzer` 特性时，RS1001 拒绝编译。
+这些不是 `CH0601` 的文本，它们是「你在写一个分析器」这件事的编译期合同。
+练习桩把 `Initialize` 留成抛出，项目文件关掉这些规则，否则桩无法编译。
+解答把两句配置调用写上，规则重新打开。
+
 ## 修复
 
 [`ResultCodeFix`](../../../exercises/ch06-fix/ResultCodeFix.cs) 只处理 `CH0601`。

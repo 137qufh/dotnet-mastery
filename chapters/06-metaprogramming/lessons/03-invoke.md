@@ -93,13 +93,6 @@ dotnet run --project chapters/06-metaprogramming/examples/MetaDemo
 再跑一次，微秒会变，`invoke-1000-bytes=24000` 和 `delegate-1000-bytes=0` 应该还在。
 [`CopierTests`](../tests/CopierTests.cs) 锁的是两种复制方式写出相同的 `Title` 和 `Count`，不锁微秒。
 
-示例断言 `invoke-us` 大于 `delegate-us`，不断言具体微秒。
-它也断言一千次 `Invoke` 的分配大于 0，委托路径的差是 0。
-这两条在 CI 上仍然成立，因为它们不依赖某一台机器有多快。
-微秒数写在课文里，是为了让你看见这一次的比例，大约十几倍。
-下次运行 3616 可能变成 4000 或 3000。
-0 和大于 0 的分配差不该变，除非返回值不再是值类型。
-
 ## 检查点
 
 1. 24000 字节从哪来？
