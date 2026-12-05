@@ -27,5 +27,11 @@ dotnet_diagnostic.CA1513.severity = none
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1861.severity = none
 
+# Chapter 5 tests pass their own CancellationToken on purpose.
+# xUnit1051 would replace that token with the test host's token.
+[chapters/05-async-concurrency/tests/**.cs]
+dotnet_diagnostic.xUnit1051.severity = none
+dotnet_diagnostic.CA2012.severity = none
+
 [*.md]
 trim_trailing_whitespace = false

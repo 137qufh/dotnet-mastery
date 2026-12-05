@@ -35,6 +35,13 @@
   <Folder Name="/chapters/04-memory-performance/tests/">
     <Project Path="chapters/04-memory-performance/tests/Ch04.Tests.csproj" />
   </Folder>
+  <Folder Name="/chapters/05-async-concurrency/" />
+  <Folder Name="/chapters/05-async-concurrency/examples/">
+    <Project Path="chapters/05-async-concurrency/examples/AsyncDemo/AsyncDemo.csproj" />
+  </Folder>
+  <Folder Name="/chapters/05-async-concurrency/tests/">
+    <Project Path="chapters/05-async-concurrency/tests/Ch05.Tests.csproj" />
+  </Folder>
   <Folder Name="/exercises/" />
   <Folder Name="/exercises/ch00/">
     <Project Path="exercises/ch00/Ch00.Exercises.csproj" />
@@ -51,6 +58,9 @@
   <Folder Name="/exercises/ch04/">
     <Project Path="exercises/ch04/Ch04.Exercises.csproj" />
   </Folder>
+  <Folder Name="/exercises/ch05/">
+    <Project Path="exercises/ch05/Ch05.Exercises.csproj" />
+  </Folder>
   <Folder Name="/solutions/" />
   <Folder Name="/solutions/ch00/">
     <Project Path="solutions/ch00/Ch00.Solutions.csproj" />
@@ -66,6 +76,9 @@
   </Folder>
   <Folder Name="/solutions/ch04/">
     <Project Path="solutions/ch04/Ch04.Solutions.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch05/">
+    <Project Path="solutions/ch05/Ch05.Solutions.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/self-check/">
