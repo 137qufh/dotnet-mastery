@@ -8,10 +8,13 @@
 
 `GC.GetGCMemoryInfo().GenerationInfo` 在 SDK 11.0.100 上有 5 个槽。
 文档的顺序是第 0 代、第 1 代、第 2 代、大对象堆、固定对象堆。
-一次实验把一个 200,000 字节的数组留在根上，强制回收之后，下标 3 的 `SizeAfterBytes` 增加了不少于 200,000。
-同时留住一个 `GC.AllocateArray<byte>(256, pinned: true)`，下标 4 也变大了。
-[`GcModes.LargeHeapGrowth`](../../../exercises/ch04/GcModes.cs) 重复前一半：只根着那块大数组，要求增长至少 200,000。
-测试不把多出来的对齐字节写死。
+在一个还没有大对象段的进程里，留住一个 200,000 字节的数组再强制回收，下标 3 的 `SizeAfterBytes` 会按这块数组增长。
+再留住一个 `GC.AllocateArray<byte>(256, pinned: true)`，下标 4 也会变大。
+`SizeAfterBytes` 是段在回收之后的大小，不是「这一次 new 了多少」。
+进程里已经有一条够大的大对象段时，再放进 200,000 字节不一定让这个数字增加 200,000。
+Windows 上的测试进程就是这样。
+所以练习不把段的增长写成断言。
+稳定的观察是 `GetGeneration`：分界以上的数组是 2，固定的小数组也是 2，普通小数组不是。
 
 `new byte[64]` 的代是 0。
 `GC.AllocateArray<byte>(64, pinned: true)` 的代是 2。

@@ -182,12 +182,6 @@ public class DrillTests
         Assert.Equal(2, Heaps.GenerationOfPinnedBytes(32));
     }
 
-    [Fact]
-    public void Large_heap_growth_is_positive()
-    {
-        Assert.True(GcModes.LargeHeapGrowth() > 0);
-    }
-
     private static bool Ok(string line) => Read(line, out _, out _, out _);
 
     private static bool Read(string line, out string title, out string tag, out int minutes)

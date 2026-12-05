@@ -9,13 +9,6 @@ public class GcModeTests
     }
 
     [Fact]
-    public void A_rooted_large_array_grows_the_large_object_slot()
-    {
-        long growth = GcModes.LargeHeapGrowth();
-        Assert.True(growth >= 200_000);
-    }
-
-    [Fact]
     public void Latency_mode_has_a_name()
     {
         string mode = GcModes.LatencyMode();

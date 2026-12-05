@@ -16,9 +16,4 @@ public static class GcModes
     {
         throw new NotImplementedException();
     }
-
-    public static long LargeHeapGrowth()
-    {
-        throw new NotImplementedException();
-    }
 }

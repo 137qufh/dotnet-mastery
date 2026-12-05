@@ -21,6 +21,21 @@ public class ReportTests
     }
 
     [Fact]
+    public void Carriage_return_alone_separates_lines()
+    {
+        Assert.Equal(3, ReportText.SumForTag("a,bug,1\rb,bug,2", "bug"));
+    }
+
+    [Fact]
+    public void Trailing_space_after_minutes_is_ignored()
+    {
+        Span<char> title = stackalloc char[8];
+        Span<char> tag = stackalloc char[8];
+        Assert.True(LineParser.TryParse("a,b,1 ", title, tag, out _, out _, out int minutes));
+        Assert.Equal(1, minutes);
+    }
+
+    [Fact]
     public void SumForTag_parses_a_quoted_title()
     {
         Assert.Equal(8, ReportText.SumForTag("\"a,b\",bug,8", "bug"));
