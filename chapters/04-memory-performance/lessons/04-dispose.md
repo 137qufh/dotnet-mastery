@@ -1,84 +1,152 @@
-# Dispose，而不是终结器
+# Dispose、SafeHandle 和终结器
 
-终结器在 GC 决定回收对象之后的某个时刻运行。
-这个时刻跨操作系统、跨 Server GC 和 Workstation GC 都不稳定。
-这一章不把「等终结器跑完」写成测试合同。
-需要释放的东西，用 `IDisposable` 或 `IAsyncDisposable`，在离开作用域时释放。
+内存由 GC 回收。
+文件句柄、套接字、非托管内存不会。
+`IDisposable.Dispose` 是你把这些资源交回去的方法。
+终结器是最后的保险，它在 GC 终于发现对象死亡之后才跑，而且跑在专用线程上，顺序和时机都没有保证。
+能在 `Dispose` 里做的事，不要留给终结器。
 
-## using 是 try/finally
+## using 声明的作用域
 
-```csharp
-using (resource)
-{
-    throw new InvalidOperationException("stop");
-}
+`using` 声明从这一行开始，到所在块结束。
+它在块的末尾调用 `Dispose`，包括块里抛异常的情况。
+一次真实运行的打印顺序是：
+
+```text
+-- using --
+inside
+disposed
+after block
 ```
 
-循环体或语句体抛了，`Dispose` 仍然被调用。
-[`CounterResource`](../../../exercises/ch04/Resources.cs) 把调用次数记下来。
-抛出之后次数是 1。
-再调用一次 `Dispose`，次数仍是 1。
-`Dispose` 必须可以重复调用。
-第二次什么都不做。
-`Use` 在释放之后抛 `ObjectDisposedException`。
-
-## 未密封类型的模式
-
-[`Gate`](../../../exercises/ch04/Resources.cs) 没有终结器。
-它仍然按标准形状写：
+对应的形状是：
 
 ```csharp
-public void Dispose()
 {
-    Dispose(true);
-    GC.SuppressFinalize(this);
+    using var door = new Door();
+    Console.WriteLine("inside");
 }
-
-protected virtual void Dispose(bool disposing)
-{
-    if (_disposed) return;
-    _disposed = true;
-    if (disposing) ManagedReleases++;
-}
+Console.WriteLine("after block");
 ```
 
-`disposing` 为 true 表示是使用者调用的，可以碰其他托管对象。
-为 false 表示从终结器进来，那些对象可能已经死了。
-我们不提供终结器，所以 false 这条路没有测试。
-`SuppressFinalize` 仍然要调用。
-派生类如果以后加上终结器，不会在已经释放之后再跑一遍。
-分析器 CA1816 要求这一点。
-练习桩只抛 `NotImplementedException`，所以桩上关掉了这条诊断。解答里必须调用。
+`Dispose` 发生在右花括号处，发生在后面的语句之前。
+写在 `using` 同一行后面的代码已经看不到一个未释放的对象。
+循环里的 `using` 声明在每一次迭代结束时释放。
+不要把它理解成「循环结束后才释放」。
+那是块的范围，不是循环的范围。
 
-密封类型不需要 `protected virtual Dispose(bool)`。
-`CounterResource` 是密封的，一个公开的 `Dispose` 就够了。
-不要给每个密封类都配一个终结器。
-终结器让对象多活一轮回收，并且把线程池拉去跑不确定的代码。
+`using` 语句（带自己的花括号）和 `using` 声明调用的是同一个 `Dispose`。
+声明少一层缩进，作用域更容易看错。
+资源必须在方法的中间就交回去时，自己加一层花括号，不要让它活到方法末尾。
 
-## await using
+## 完整的释放模式
 
-[`AsyncCounter`](../../../exercises/ch04/Resources.cs) 实现 `IAsyncDisposable`。
-`await using` 在块结束时调用 `DisposeAsync`，包括块里抛出的时候。
-测试在 `await using` 之后再调用一次，次数仍是 1。
-`DisposeAsync` 返回 `ValueTask.CompletedTask`，因为这里没有真正的异步取消。
-有异步刷新要做时，才把工作放进这个方法。
-不要在 `DisposeAsync` 里调用阻塞的 `Dispose`，也不要在同步 `Dispose` 里 `.GetAwaiter().GetResult()`。
+一个可能被继承的类型需要三步，而不是只写一个 `Dispose`。
+
+1. 公开的 `Dispose()` 调用 `Dispose(true)`，然后 `GC.SuppressFinalize(this)`。
+2. `Dispose(bool disposing)` 里，`disposing` 为真才碰其他托管对象。终结器调用的是 `Dispose(false)`，那些托管对象可能已经死了。
+3. 终结器只调用 `Dispose(false)`。有了公开的 `Dispose` 并且调用过 `SuppressFinalize`，终结器就不再排队。
+
+[`Gate`](../../../exercises/ch04/Resources.cs) 按这个形状写。
+`ManagedReleases` 只在 `disposing` 为真时增加。
+第二次 `Dispose` 不再增加。
+密封的 [`CounterResource`](../../../exercises/ch04/Resources.cs) 没有继承，也就不需要 `Dispose(bool)` 和终结器。
+它的 `Dispose` 必须幂等：第二次调用是空操作，`Use` 在释放之后抛 `ObjectDisposedException`。
+幂等不是可选项。
+`using` 和手写的 `finally` 可能对同一个对象都调用一次。
+
+练习里的 `Gate.Dispose` 只有 `throw new NotImplementedException()`。
+分析器要求 `Dispose` 调用 `SuppressFinalize`，所以练习文件用 pragma 关掉了这条，否则存根无法编译。
+解答必须真的调用 `SuppressFinalize`。
+不要把 pragma 抄进解答。
+
+## SafeHandle
+
+句柄不是 `IntPtr` 字段加一个终结器就安全了。
+在终结器和另一条线程的 `Dispose` 之间，原始指针可能被提前复用。
+`SafeHandle` 把「句柄还活着」和「释放只发生一次」放进运行时能理解的临界区。
+`SafeHandleZeroOrMinusOneIsInvalid` 把 `0` 和 `-1` 当作无效句柄。
+
+一次真实运行：
+
+```text
+-- safehandle --
+invalid=False closed=False
+released
+after closed=True
+```
+
+`SetHandle(1)` 之后句柄值是 1，所以 `IsInvalid` 是 `false`，`IsClosed` 也是 `false`。
+第一次 `Dispose` 调用 `ReleaseHandle`，打印 `released`。
+第二次 `Dispose` 不再调用它。
+之后 `IsClosed` 是 `true`。
+释放逻辑写在 `ReleaseHandle` 里，而不是写在终结器里。
+`SafeHandle` 自己有终结器，会在你忘记 `Dispose` 时兜底，而且不会把同一个句柄释放两次。
+包装操作系统句柄时，优先继承 `SafeHandle`，不要自己写 `~MyHandle()`。
+
+## 终结器复活
+
+终结器里把 `this` 存进静态字段，对象就又活了。
+这叫复活。
+如果同时 `GC.ReRegisterForFinalize(this)`，它还会再进终结器队列。
+下面这个类型故意这样做。
+一次本地运行的输出是：
+
+```text
+-- resurrection --
+finalizer resurrect
+saved=True
+finalizer resurrect
+savedAfter=True
+```
+
+第一次终结器把对象放进 `Saved`。
+把 `Saved` 置空再强制回收，终结器又跑了一次，并且因为 `Saved` 当时是空的，它再次复活。
+这不是推荐写法。
+这是一个坑：终结器不是「恰好跑一次」的析构函数，复活会让它再跑。
+时机依赖 GC，所以这个程序不进 CI。
+业务类型不要复活。
+需要在终结器里做的唯一一件事，是释放非托管资源，并且忍受它可能很晚、也可能因为进程退出而根本不跑。
+
+`IAsyncDisposable` 给的是异步释放。
+[`AsyncCounter`](../../../exercises/ch04/Resources.cs) 是密封的，`DisposeAsync` 幂等，返回 `ValueTask.CompletedTask`。
+`await using` 的作用域规则和 `using` 相同。
+不要为了同步的计数器去实现异步接口。
+只有释放本身需要 `await` 时才用它。
+
+## 常见错误
+
+- `Dispose` 不幂等。第二次调用再次归还池里的数组，或再次关闭句柄。
+- 在终结器里访问其他托管对象。那些对象可能已经被终结。
+- 实现了终结器，却不在 `Dispose` 里 `SuppressFinalize`。对象进入终结队列，回收要多一轮。
+- 在终结器里复活对象并重新注册。上面的输出就是它会再跑一次的证据。
+- 把 `using` 声明放在循环体内，以为资源会留到循环结束。它在每次迭代结束时释放。
+- 用 `IntPtr` 保存操作系统句柄，自己在终结器里 `CloseHandle`。用 `SafeHandle`。
+
+## 可运行的例子
+
+这一课的三段输出来自一个 Release 小程序，类型就是上面的 `Door`、`DemoHandle` 和故意复活的 `Zombie`。
+仓库里要你实现的是 [`Resources.cs`](../../../exercises/ch04/Resources.cs)。
+`CounterResource` 的第二次 `Dispose` 不增加 `DisposeCalls`。
+`Gate` 的第二次 `Dispose` 不增加 `ManagedReleases`。
+`Use` 在释放后抛 `ObjectDisposedException`。
+这些是测试锁住的行为，不依赖终结器的时机。
 
 ## 检查点
 
-1. 为什么这一章不测试终结器的运行时机？
-2. `using` 的块抛异常时，`Dispose` 还会跑吗？
-3. `Dispose(bool)` 的 `false` 为什么不能碰别的托管对象？
-4. 密封类为什么不必写 `protected virtual Dispose(bool)`？
+1. 为什么打印顺序是 `inside`、`disposed`、`after block`？
+2. `Dispose(false)` 为什么不能碰其他托管对象？
+3. `SafeHandle` 的第二次 `Dispose` 为什么没有第二行 `released`？
+4. 复活再加 `ReRegisterForFinalize` 会产生什么现象？
+5. 密封类型还需要终结器吗？
 
 <details>
 <summary>答案</summary>
 
-1. 时机随 GC 模式和操作系统变。合同应该是 `Dispose` 被调用，而不是「某一次回收之后」。
-2. 会。`using` 是 `try/finally`。
-3. 那是终结器路径。其他托管对象可能已经回收。
-4. 没有派生类需要覆盖它。一个公开的 `Dispose` 就完整了。
+1. `using` 声明在块结束时调用 `Dispose`，然后才执行块后面的语句。
+2. 终结器线程调用 `Dispose(false)` 时，引用到的其他托管对象可能已经终结。只释放非托管资源。
+3. `SafeHandle` 保证 `ReleaseHandle` 只运行一次。第二次 `Dispose` 看到句柄已经关闭。
+4. 终结器会再跑。这次运行里两行都是 `finalizer resurrect`，而且第二次之后 `Saved` 又不是空的。
+5. 不需要。密封类型如果只持有托管资源，一个幂等的 `Dispose` 就够了。非托管句柄交给 `SafeHandle`，让它自己终结。
 
 </details>
-
-练习：[Resources](../../../exercises/ch04/Resources.cs)。

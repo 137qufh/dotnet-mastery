@@ -6,7 +6,9 @@
 基准项目在 [`benchmarks/ch04`](../../benchmarks/ch04/Program.cs)，不在解决方案里，CI 不跑它。
 
 示例 [`MemoryDemo`](examples/MemoryDemo/Program.cs) 断言大对象分界、固定数组的代、插值和 `TryFormat` 的分配差、结构体布局、`in` 参数的 `ldfld`，以及强制回收之后的弱引用。
+它还打印一千次 `Substring` 与切片的分配差、`Rent(17)` 的长度、UTF-8 字面量的字节，以及列表增长之后过期的 span。
 它以 `MemoryDemo: ok` 结束，并打印当前进程的 GC 模式。
+基准使用 BenchmarkDotNet 0.16.0-preview.2。0.15.8 在 .NET 11 上无法识别运行时。
 失败时退出码是 1。
 
 ## 阅读顺序
@@ -33,6 +35,7 @@ dotnet run -c Release --project benchmarks/ch04 -- --run
 ```
 
 第三条才跑基准。前两条是日常检查。
+测试按题目拆在 `HeapTests`、`SpanTests`、`ParserTests`、`PoolTests` 这些文件里，不再使用 `MoreTests` 或 `ExtraTests` 这种总名。
 练习在 [`exercises/ch04`](../../exercises/ch04)，解答在 [`solutions/ch04`](../../solutions/ch04)。
 
 ## 交给锻坊的一层

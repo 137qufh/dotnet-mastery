@@ -52,4 +52,29 @@ public class DisposeTests
         await counter.DisposeAsync();
         Assert.Equal(1, counter.DisposeCalls);
     }
+
+    [Fact]
+    public void A_fresh_resource_has_not_been_disposed()
+    {
+        var resource = new CounterResource();
+        Assert.False(resource.IsDisposed);
+        Assert.Equal(0, resource.DisposeCalls);
+    }
+
+    [Fact]
+    public void A_fresh_gate_has_released_nothing()
+    {
+        var gate = new Gate();
+        Assert.False(gate.IsDisposed);
+        Assert.Equal(0, gate.ManagedReleases);
+    }
+
+    [Fact]
+    public void Gate_dispose_is_idempotent()
+    {
+        var gate = new Gate();
+        gate.Dispose();
+        gate.Dispose();
+        Assert.Equal(1, gate.ManagedReleases);
+    }
 }

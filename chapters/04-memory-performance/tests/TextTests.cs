@@ -39,4 +39,18 @@ public class TextTests
         long afterPair = GC.GetAllocatedBytesForCurrentThread();
         Assert.True(afterPair - afterWrite > afterWrite - start);
     }
+
+    [Fact]
+    public void Pair_formats_the_ends_of_int()
+    {
+        Assert.Equal(int.MaxValue + ":" + int.MinValue, TextFormat.Pair(int.MaxValue, int.MinValue));
+    }
+
+    [Fact]
+    public void TryWritePair_fails_when_only_the_colon_fits()
+    {
+        Span<char> buffer = stackalloc char[1];
+        Assert.False(TextFormat.TryWritePair(buffer, 1, 2, out int written));
+        Assert.Equal(0, written);
+    }
 }

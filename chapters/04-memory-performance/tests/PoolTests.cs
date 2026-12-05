@@ -57,6 +57,25 @@ public class PoolTests
         }
     }
 
+    [Fact]
+    public void Writing_nothing_does_not_grow_the_buffer()
+    {
+        var pool = new ExactPool();
+        var buffer = new PooledBuffer(8, pool);
+        buffer.Write([]);
+        Assert.Equal(0, buffer.WrittenLength);
+        Assert.Equal(8, buffer.Capacity);
+        buffer.Dispose();
+    }
+
+    [Fact]
+    public void Capacity_is_at_least_the_requested_minimum()
+    {
+        var buffer = new PooledBuffer(8, new ExactPool());
+        Assert.True(buffer.Capacity >= 8);
+        buffer.Dispose();
+    }
+
     private sealed class ExactPool : ArrayPool<byte>
     {
         public int Rents { get; private set; }

@@ -41,4 +41,29 @@ public class HeapTests
         Assert.True(GC.GetGeneration(boxed) < 2);
         Assert.Equal(42, (int)boxed);
     }
+
+    [Fact]
+    public void One_byte_is_not_on_the_large_object_heap()
+    {
+        Assert.True(Heaps.GenerationOfBytes(1) < 2);
+    }
+
+    [Fact]
+    public void A_thousand_bytes_stay_off_the_large_object_heap()
+    {
+        Assert.True(Heaps.GenerationOfBytes(1_000) < 2);
+    }
+
+    [Fact]
+    public void A_one_character_string_is_not_on_the_large_object_heap()
+    {
+        Assert.True(Heaps.GenerationOfString(1) < 2);
+    }
+
+    [Fact]
+    public void Ordinary_and_pinned_generations_differ_at_length_8()
+    {
+        Assert.True(Heaps.GenerationOfOrdinaryBytes(8) < 2);
+        Assert.Equal(2, Heaps.GenerationOfPinnedBytes(8));
+    }
 }

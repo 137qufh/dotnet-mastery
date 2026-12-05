@@ -17,4 +17,18 @@ public class LayoutTests
         Assert.Equal(20, Layouts.ReadSecond(pair));
         Assert.Equal(20, Layouts.ReadSecond(in pair));
     }
+
+    [Fact]
+    public void Split_fields_are_larger_than_grouped_fields()
+    {
+        Assert.True(Layouts.SizeOfSplit() > Layouts.SizeOfGrouped());
+        Assert.True(Layouts.SizeOfGrouped() > Layouts.SizeOfPacked());
+    }
+
+    [Fact]
+    public void ReadSecond_does_not_return_the_first_field()
+    {
+        var pair = new Pair(4, 9);
+        Assert.NotEqual(pair.First, Layouts.ReadSecond(in pair));
+    }
 }

@@ -57,4 +57,31 @@ public class ReportTests
         Assert.Equal(300, total);
         Assert.Equal(0, after - start);
     }
+
+    [Fact]
+    public void Tag_matching_is_ordinal()
+    {
+        Assert.Equal(0, ReportText.SumForTag("a,Bug,4", "bug"));
+        Assert.Equal(4, ReportText.SumForTag("a,bug,4", "bug"));
+    }
+
+    [Fact]
+    public void A_line_without_a_trailing_newline_still_counts()
+    {
+        Assert.Equal(6, ReportText.SumForTag("title,bug,6", "bug"));
+    }
+
+    [Fact]
+    public void Large_minute_totals_fit_in_a_long()
+    {
+        string max = int.MaxValue.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string document = "a,bug," + max + "\nb,bug," + max;
+        Assert.Equal(2L * int.MaxValue, ReportText.SumForTag(document, "bug"));
+    }
+
+    [Fact]
+    public void Report_ignores_a_different_tag_on_the_same_line_shape()
+    {
+        Assert.Equal(0, ReportText.SumForTag("name,other,9", "bug"));
+    }
 }

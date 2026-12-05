@@ -16,4 +16,16 @@ public class StackTests
         Assert.Throws<ArgumentOutOfRangeException>(() => StackAlloc.SumFirst(-1));
         Assert.Throws<ArgumentOutOfRangeException>(() => StackAlloc.SumFirst(129));
     }
+
+    [Fact]
+    public void SumFirst_of_one_is_one()
+    {
+        Assert.Equal(1, StackAlloc.SumFirst(1));
+    }
+
+    [Fact]
+    public void SumFirst_of_two_is_three()
+    {
+        Assert.Equal(3, StackAlloc.SumFirst(2));
+    }
 }

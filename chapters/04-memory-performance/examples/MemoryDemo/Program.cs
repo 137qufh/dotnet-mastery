@@ -54,6 +54,48 @@ GC.WaitForPendingFinalizers();
 GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
 Expect("weak-after", !weak.TryGetTarget(out _));
 
+string sample = new string('a', 32);
+string warm = sample.Substring(1, 4);
+Expect("warm-sub", warm.Length == 4);
+long subBefore = GC.GetAllocatedBytesForCurrentThread();
+for (int i = 0; i < 1000; i++)
+{
+    _ = sample.Substring(1, 4);
+}
+
+long subAfter = GC.GetAllocatedBytesForCurrentThread();
+ReadOnlySpan<char> sampleSpan = sample;
+for (int i = 0; i < 1000; i++)
+{
+    _ = sampleSpan.Slice(1, 4);
+}
+
+long sliceAfter = GC.GetAllocatedBytesForCurrentThread();
+Expect("slice-free", sliceAfter == subAfter && subAfter > subBefore);
+
+ReadOnlySpan<byte> utf8 = "abc"u8;
+Expect("utf8", utf8.Length == 3 && utf8[0] == 97);
+
+byte[] rented = System.Buffers.ArrayPool<byte>.Shared.Rent(17);
+int rentedLength = rented.Length;
+System.Buffers.ArrayPool<byte>.Shared.Return(rented);
+Expect("rent-17", rentedLength == 32);
+
+var numbersList = new List<int>(4) { 1, 2, 3 };
+Span<int> items = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(numbersList);
+items[0] = 9;
+for (int i = 0; i < 8; i++)
+{
+    numbersList.Add(i);
+}
+
+items[0] = 77;
+Expect("stale-span", numbersList[0] == 9 && items[0] == 77 && items.Length == 3);
+
+int gen0Before = GC.CollectionCount(0);
+GC.Collect(0);
+Expect("collect0", GC.CollectionCount(0) == gen0Before + 1);
+
 if (failures.Count > 0)
 {
     foreach (string failure in failures)
@@ -64,8 +106,22 @@ if (failures.Count > 0)
     return 1;
 }
 
+Console.WriteLine("substring-1000=" + (subAfter - subBefore));
+Console.WriteLine("slice-1000=" + (sliceAfter - subAfter));
+Console.WriteLine("rent-17=" + rentedLength);
+Console.WriteLine("utf8=" + utf8[0] + "," + utf8[1] + "," + utf8[2]);
+Console.WriteLine("stale-span list0=" + numbersList[0] + " span0=" + items[0] + " spanLen=" + items.Length);
+Console.WriteLine("collect0 " + gen0Before + " -> " + GC.CollectionCount(0));
 Console.WriteLine("server=" + System.Runtime.GCSettings.IsServerGC);
 Console.WriteLine("latency=" + System.Runtime.GCSettings.LatencyMode);
+foreach (var pair in GC.GetConfigurationVariables())
+{
+    if (pair.Key is "ServerGC" or "ConcurrentGC" or "LOHThreshold" or "GCDynamicAdaptationMode")
+    {
+        Console.WriteLine(pair.Key + "=" + pair.Value);
+    }
+}
+
 Console.WriteLine("MemoryDemo: ok");
 return 0;
 
