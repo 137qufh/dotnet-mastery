@@ -1,0 +1,45 @@
+namespace DotNetMastery.Chapter04.Tests;
+
+public class ReportTests
+{
+    [Fact]
+    public void SumForTag_adds_only_matching_lines()
+    {
+        string document = "fix parser,bug,12\nwrite tests,task,4\r\nreview,bug,3\n";
+        Assert.Equal(15, ReportText.SumForTag(document, "bug"));
+        Assert.Equal(4, ReportText.SumForTag(document, "task"));
+        Assert.Equal(0, ReportText.SumForTag(document, "missing"));
+    }
+
+    [Fact]
+    public void SumForTag_skips_blank_lines_and_rejects_a_bad_line()
+    {
+        Assert.Equal(2, ReportText.SumForTag("\n\na,bug,2\n\n", "bug"));
+        Assert.Throws<FormatException>(() => ReportText.SumForTag("a,bug,nope", "bug"));
+        Assert.Throws<ArgumentException>(() => ReportText.SumForTag("a,bug,1", ""));
+        Assert.Equal(0, ReportText.SumForTag("", "bug"));
+    }
+
+    [Fact]
+    public void SumForTag_parses_a_quoted_title()
+    {
+        Assert.Equal(8, ReportText.SumForTag("\"a,b\",bug,8", "bug"));
+    }
+
+    [Fact]
+    public void SumForTag_does_not_allocate_per_line_after_warmup()
+    {
+        string document = "alpha,bug,1\nbeta,bug,2\n";
+        _ = ReportText.SumForTag(document, "bug");
+        long start = GC.GetAllocatedBytesForCurrentThread();
+        long total = 0;
+        for (int i = 0; i < 100; i++)
+        {
+            total += ReportText.SumForTag(document, "bug");
+        }
+
+        long after = GC.GetAllocatedBytesForCurrentThread();
+        Assert.Equal(300, total);
+        Assert.Equal(0, after - start);
+    }
+}

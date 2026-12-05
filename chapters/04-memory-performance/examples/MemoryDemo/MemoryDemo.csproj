@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DotNetMastery.Chapter04.MemoryDemo</RootNamespace>
+    <AssemblyName>MemoryDemo</AssemblyName>
+  </PropertyGroup>
+</Project>
