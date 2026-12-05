@@ -111,11 +111,16 @@ void Remember(object? _, UnobservedTaskExceptionEventArgs args)
 }
 
 TaskScheduler.UnobservedTaskException += Remember;
-Forget();
-GC.Collect();
-GC.WaitForPendingFinalizers();
-GC.Collect();
-GC.WaitForPendingFinalizers();
+// The task must be faulted, and the method that held it must have returned,
+// before a collection can finalize it. Collecting while Task.Run is still
+// queued leaves the task rooted, so the event never fires.
+StartUnobserved();
+for (int i = 0; i < 8 && unobserved is null; i++)
+{
+    GC.Collect();
+    GC.WaitForPendingFinalizers();
+}
+
 TaskScheduler.UnobservedTaskException -= Remember;
 Console.WriteLine("unobserved-type=" + (unobserved?.GetType().Name ?? "none"));
 if (unobserved is AggregateException aggregate)
@@ -157,15 +162,25 @@ return 0;
 
 static async Task<string> CaptureAsync(bool continueOnCapturedContext)
 {
+    // Completing the task before this await is registered makes ConfigureAwait(false)
+    // continue inline on the current context. The awaiter below reports incomplete,
+    // hooks the real configured continuation, and only then completes the task.
     var pause = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-    ThreadPool.QueueUserWorkItem(static state => ((TaskCompletionSource)state!).SetResult(), pause);
-    await pause.Task.ConfigureAwait(continueOnCapturedContext);
+    await new ResumeAfterRegistration(pause, continueOnCapturedContext);
     return SynchronizationContext.Current?.ToString() ?? "none";
 }
 
-static void Forget()
+[MethodImpl(MethodImplOptions.NoInlining)]
+static void StartUnobserved()
 {
-    _ = Task.Run(static () => throw new InvalidOperationException("lost"));
+    Task task = Task.Run(static () => throw new InvalidOperationException("lost"));
+    // IsFaulted does not read Exception, so the failure stays unobserved.
+    // Returning drops the only local root. The caller then collects.
+    SpinWait spin = default;
+    while (!task.IsFaulted)
+    {
+        spin.SpinOnce();
+    }
 }
 
 static long Measure(int count, Func<object> body)
@@ -183,6 +198,32 @@ static long Measure(int count, Func<object> body)
     }
 
     return GC.GetAllocatedBytesForCurrentThread() - before;
+}
+
+sealed class ResumeAfterRegistration : ICriticalNotifyCompletion
+{
+    private readonly TaskCompletionSource _pause;
+    private readonly bool _continueOnCapturedContext;
+
+    public ResumeAfterRegistration(TaskCompletionSource pause, bool continueOnCapturedContext)
+    {
+        _pause = pause;
+        _continueOnCapturedContext = continueOnCapturedContext;
+    }
+
+    public ResumeAfterRegistration GetAwaiter() => this;
+
+    public bool IsCompleted => false;
+
+    public void GetResult() => _pause.Task.GetAwaiter().GetResult();
+
+    public void OnCompleted(Action continuation) => UnsafeOnCompleted(continuation);
+
+    public void UnsafeOnCompleted(Action continuation)
+    {
+        _pause.Task.ConfigureAwait(_continueOnCapturedContext).GetAwaiter().UnsafeOnCompleted(continuation);
+        ThreadPool.UnsafeQueueUserWorkItem(static state => ((TaskCompletionSource)state!).SetResult(), _pause);
+    }
 }
 
 sealed class ProbeContext : SynchronizationContext

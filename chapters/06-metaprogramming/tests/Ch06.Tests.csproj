@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>DotNetMastery.Chapter06.Tests</RootNamespace>
+    <AssemblyName>DotNetMastery.Chapter06.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <CourseMode Condition="'$(CourseMode)' == ''">Exercise</CourseMode>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(CourseMode)' == 'Exercise'">
+    <ProjectReference Include="..\..\..\exercises\ch06\Ch06.Exercises.csproj" />
+    <ProjectReference Include="..\..\..\exercises\ch06-audit\Ch06.Audit.csproj" />
+    <ProjectReference Include="..\..\..\exercises\ch06-fix\Ch06.Fix.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CourseMode)' == 'Solution'">
+    <ProjectReference Include="..\..\..\solutions\ch06\Ch06.Solutions.csproj" />
+    <ProjectReference Include="..\..\..\solutions\ch06-audit\Ch06.Audit.csproj" />
+    <ProjectReference Include="..\..\..\solutions\ch06-fix\Ch06.Fix.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

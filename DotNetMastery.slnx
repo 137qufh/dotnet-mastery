@@ -42,6 +42,13 @@
   <Folder Name="/chapters/05-async-concurrency/tests/">
     <Project Path="chapters/05-async-concurrency/tests/Ch05.Tests.csproj" />
   </Folder>
+  <Folder Name="/chapters/06-metaprogramming/" />
+  <Folder Name="/chapters/06-metaprogramming/examples/">
+    <Project Path="chapters/06-metaprogramming/examples/MetaDemo/MetaDemo.csproj" />
+  </Folder>
+  <Folder Name="/chapters/06-metaprogramming/tests/">
+    <Project Path="chapters/06-metaprogramming/tests/Ch06.Tests.csproj" />
+  </Folder>
   <Folder Name="/exercises/" />
   <Folder Name="/exercises/ch00/">
     <Project Path="exercises/ch00/Ch00.Exercises.csproj" />
@@ -61,6 +68,15 @@
   <Folder Name="/exercises/ch05/">
     <Project Path="exercises/ch05/Ch05.Exercises.csproj" />
   </Folder>
+  <Folder Name="/exercises/ch06/">
+    <Project Path="exercises/ch06/Ch06.Exercises.csproj" />
+  </Folder>
+  <Folder Name="/exercises/ch06-audit/">
+    <Project Path="exercises/ch06-audit/Ch06.Audit.csproj" />
+  </Folder>
+  <Folder Name="/exercises/ch06-fix/">
+    <Project Path="exercises/ch06-fix/Ch06.Fix.csproj" />
+  </Folder>
   <Folder Name="/solutions/" />
   <Folder Name="/solutions/ch00/">
     <Project Path="solutions/ch00/Ch00.Solutions.csproj" />
@@ -79,6 +95,15 @@
   </Folder>
   <Folder Name="/solutions/ch05/">
     <Project Path="solutions/ch05/Ch05.Solutions.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch06/">
+    <Project Path="solutions/ch06/Ch06.Solutions.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch06-audit/">
+    <Project Path="solutions/ch06-audit/Ch06.Audit.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch06-fix/">
+    <Project Path="solutions/ch06-fix/Ch06.Fix.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/self-check/">

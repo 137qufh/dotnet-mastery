@@ -1,21 +1,37 @@
 # 06 反射、特性、源生成器与表达式树
 
-状态：**未编写**。
+状态：**已完成**。
 
-## 要建立的判断
+反射把「调用哪个方法」推迟到运行时。特性只是挂在声明上的数据。源生成器在编译期读这些数据，写出普通的 C#。表达式树是可以检查、改写、再编译成委托的代码。
 
-反射在运行时查看类型并调用成员，灵活，也把错误推迟到运行时，并且挡在 Native AOT 和裁剪前面。特性是挂在声明上的数据，自己不执行。源生成器在编译期读这些数据，写出普通的 C#。表达式树是程序可检查的代码，LINQ to Entities 和一些编译器前端用它，而不是用委托。
+示例 [`MetaDemo`](examples/MetaDemo/Program.cs) 打印 `MethodInfo.Invoke` 和编译后委托的耗时与分配、`UnsafeAccessor` 的结果、开放泛型，以及拦截器在默认项目里的编译错误号。它以 `MetaDemo: ok` 结束。
 
-库里看起来像魔法的部分（依赖注入的注册、序列化、日志源生成）大多是这三样的组合。知道是哪一种，才知道它能不能在 AOT 下活下来。
+## 阅读顺序
 
-## 为什么放在异步之后、运行时之前
+1. [Type、MemberInfo 和 BindingFlags](lessons/01-members.md)
+2. [开放泛型和 MakeGenericType](lessons/02-generics.md)
+3. [Invoke 和编译后的委托](lessons/03-invoke.md)
+4. [特性和 AttributeUsage](lessons/04-attributes.md)
+5. [裁剪、AOT 和 DynamicallyAccessedMembers](lessons/05-trim.md)
+6. [UnsafeAccessor](lessons/06-unsafe-accessor.md)
+7. [构造和编译表达式树](lessons/07-expressions.md)
+8. [ExpressionVisitor](lessons/08-visitor.md)
+9. [增量源生成器](lessons/09-generators.md)
+10. [生成器缓存](lessons/10-generator-cache.md)
+11. [拦截器](lessons/11-interceptors.md)
+12. [分析器和代码修复](lessons/12-analyzers.md)
+13. [检查点](lessons/13-checkpoint.md)
+14. [项目：审计描述生成器](lessons/14-project-audit.md)
 
-你已经见过框架「自己找到方法并调用」的表面。这一章拆开那个表面。下一章讲 JIT、IL、裁剪和 AOT 时，反射成为被裁掉的东西，而不是抽象名词。
+## 动手
+
+```bash
+dotnet run --project chapters/06-metaprogramming/examples/MetaDemo
+dotnet test --project chapters/06-metaprogramming/tests/Ch06.Tests.csproj
+```
+
+运行时练习在 [`exercises/ch06`](../../exercises/ch06)。生成器在 [`exercises/ch06-audit`](../../exercises/ch06-audit)。分析器和修复在 [`exercises/ch06-fix`](../../exercises/ch06-fix)。解答在同名的 `solutions/` 目录。
 
 ## 交给锻坊的一层
 
-一个增量源生成器：从特性生成条目的显示名或审计描述，替代手写反射。生成结果是普通代码，测试能对它断言。
-
-## 前置
-
-第 2 章的类型模型，第 5 章对「运行时才发生」的体会。
+[`AuditGenerator`](../../exercises/ch06-audit/AuditGenerator.cs) 读 `[AuditDescribe]`，为 `partial class` 写出 `ToString` 和 `AuditEquals`。类型不是 partial 时给出 `AUDIT001`，不写出半份代码。
