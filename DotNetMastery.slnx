@@ -21,6 +21,13 @@
   <Folder Name="/chapters/02-type-system/tests/">
     <Project Path="chapters/02-type-system/tests/Ch02.Tests.csproj" />
   </Folder>
+  <Folder Name="/chapters/03-collections-linq/" />
+  <Folder Name="/chapters/03-collections-linq/examples/">
+    <Project Path="chapters/03-collections-linq/examples/QueryDemo/QueryDemo.csproj" />
+  </Folder>
+  <Folder Name="/chapters/03-collections-linq/tests/">
+    <Project Path="chapters/03-collections-linq/tests/Ch03.Tests.csproj" />
+  </Folder>
   <Folder Name="/exercises/" />
   <Folder Name="/exercises/ch00/">
     <Project Path="exercises/ch00/Ch00.Exercises.csproj" />
@@ -31,6 +38,9 @@
   <Folder Name="/exercises/ch02/">
     <Project Path="exercises/ch02/Ch02.Exercises.csproj" />
   </Folder>
+  <Folder Name="/exercises/ch03/">
+    <Project Path="exercises/ch03/Ch03.Exercises.csproj" />
+  </Folder>
   <Folder Name="/solutions/" />
   <Folder Name="/solutions/ch00/">
     <Project Path="solutions/ch00/Ch00.Solutions.csproj" />
@@ -40,6 +50,9 @@
   </Folder>
   <Folder Name="/solutions/ch02/">
     <Project Path="solutions/ch02/Ch02.Solutions.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch03/">
+    <Project Path="solutions/ch03/Ch03.Solutions.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/self-check/">
