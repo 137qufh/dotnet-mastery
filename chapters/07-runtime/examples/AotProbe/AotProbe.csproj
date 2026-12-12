@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DotNetMastery.Chapter07.AotProbe</RootNamespace>
+    <AssemblyName>AotProbe</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\solutions\ch07-trim\Ch07.Trim.csproj" />
+  </ItemGroup>
+</Project>

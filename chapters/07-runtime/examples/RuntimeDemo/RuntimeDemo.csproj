@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DotNetMastery.Chapter07.RuntimeDemo</RootNamespace>
+    <AssemblyName>RuntimeDemo</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\solutions\ch07\Ch07.Solutions.csproj" />
+    <ProjectReference Include="..\..\..\..\solutions\ch07-trim\Ch07.Trim.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+</Project>
