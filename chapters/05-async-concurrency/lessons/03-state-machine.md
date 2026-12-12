@@ -51,6 +51,8 @@ fields=<>1__state,<>t__builder,value,pause,<local>5__2,<>u__1
 `"start"` 写在第一个 `await` 之前，所以方法返回时它已经在列表里。
 第一个暂停完成，才出现 `"middle"`。
 第二个暂停完成，才出现 `"end"`。
+测试用的是默认的 `TaskCompletionSource`。
+`SetResult` 在返回之前，就在调用它的线程上跑完这次延续，所以 `"middle"` 在 `SetResult` 返回时已经在列表里。
 两个暂停都已经完成时，三次添加都发生，调用者 `await` 之后看到完整的三步。
 这和状态机的字段对得上：`"start"` 在进入等待之前，还在最初那次同步执行里；后面的字符串在后来的 `MoveNext` 里。
 
