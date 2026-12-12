@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DotNetMastery.Chapter09.ApiDemo</RootNamespace>
+    <AssemblyName>ApiDemo</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\..\..\solutions\ch09\Ch09.Solutions.csproj" />
+  </ItemGroup>
+</Project>

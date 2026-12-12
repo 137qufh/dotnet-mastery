@@ -1,21 +1,37 @@
 # 09 ASP.NET Core
 
-状态：**未编写**。
+状态：**已完成**。
 
-## 要建立的判断
+一个宿主上的日志 API。Minimal API 做创建、列表、读取和改标题，控制器提供一条传统读取。JWT 决定主人。别人的条目和没有的条目都是 404。gRPC 和 SignalR 调用同一个存储。
 
-应用是一条中间件管道加上依赖注入容器。Minimal API 把路由端点写成委托，过滤器、模型绑定和验证仍在。配置是分层的（命令行、环境变量、JSON、用户机密），选项对象用 `IOptions` 绑定，不要在端点里到处读 `IConfiguration` 的魔法字符串。
+示例 [`ApiDemo`](examples/ApiDemo/Program.cs) 在环回上启动 Kestrel，打印健康检查、401、201、404、200、CORS 预检和 OpenAPI，然后退出。最后一行是 `ApiDemo: ok`。
 
-认证回答「你是谁」，授权回答「你能不能做这件事」。课内做一种说得清的方案，不把某种身份产品从头到尾配完。gRPC 是另一种契约（protobuf），SignalR 是服务端推送。三者可以挂在同一个宿主上，共享同一个应用服务。Blazor 和 MAUI 不在这门课里：它们是 UI 栈，不是这条语言和服务器主线的必经之路。
+## 阅读顺序
 
-## 为什么放在测试和运行时之后
+1. [宿主和依赖注入的生命周期](lessons/01-host-di.md)
+2. [配置和选项](lessons/02-options.md)
+3. [中间件的顺序和幂等键](lessons/03-middleware.md)
+4. [Minimal API 和控制器](lessons/04-endpoints.md)
+5. [验证和 Problem Details](lessons/05-problems.md)
+6. [认证、授权和 404](lessons/06-auth.md)
+7. [限流、缓存和 CORS](lessons/07-limits-cache-cors.md)
+8. [内置的 OpenAPI](lessons/08-openapi.md)
+9. [流、SSE 和取消](lessons/09-streaming.md)
+10. [gRPC 和 SignalR](lessons/10-grpc-signalr.md)
+11. [Kestrel、请求寿命和停机](lessons/11-kestrel.md)
+12. [用 WebApplicationFactory 做集成测试](lessons/12-testing.md)
+13. [检查点](lessons/13-checkpoint.md)
+14. [项目：日志的 HTTP、gRPC 和 SignalR](lessons/14-project-journal.md)
 
-管道、DI 和过滤器是异步和反射的大型宿主。先有测试手段，端点才是先写失败的测试再写路由，而不是在浏览器里点。AOT 和裁剪的限制会在这里再次出现（JSON 源生成、DI 的动态注册）。
+## 动手
+
+```bash
+dotnet run --project chapters/09-aspnetcore/examples/ApiDemo
+dotnet test --project chapters/09-aspnetcore/tests/Ch09.Tests.csproj -c Release -p:CourseMode=Solution
+```
+
+不传 `CourseMode` 时测试引用练习。练习在 [`exercises/ch09`](../../exercises/ch09)。解答在 [`solutions/ch09`](../../solutions/ch09)。
 
 ## 交给锻坊的一层
 
-一个 Minimal API：创建、列出、改状态。一条中间件，一组绑定过的选项，一种最小认证。同一应用服务再露出一个 gRPC 方法和一个 SignalR 中心（条目被添加时通知）。持久化仍可以是内存实现，下一章替换它。
-
-## 前置
-
-第 5 章的异步和取消，第 6 章对「框架如何找到你的方法」的认识，第 8 章的测试设计。
+HTTP 创建、按标签列出、改标题。非法标题是 problem+json。未登录是 401。不是主人是 404。同一存储再露出一元 gRPC、有限的服务器流，以及只广播 id 的 SignalR 中心。持久化仍是内存，下一章再换。

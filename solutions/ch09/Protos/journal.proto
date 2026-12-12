@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+option csharp_namespace = "DotNetMastery.Chapter09";
+
+package journal;
+
+// Finite snapshot, not a live subscription. A never-ending stream would
+// have to honor ServerCallContext.CancellationToken.
+service JournalBridge {
+  rpc Add (AddRequest) returns (AddReply);
+  rpc Watch (WatchRequest) returns (stream WatchReply);
+}
+
+message AddRequest {
+  string owner = 1;
+  string day = 2;
+  string title = 3;
+  string tag = 4;
+}
+
+message AddReply {
+  string id = 1;
+}
+
+message WatchRequest {
+}
+
+message WatchReply {
+  string id = 1;
+  string title = 2;
+}
