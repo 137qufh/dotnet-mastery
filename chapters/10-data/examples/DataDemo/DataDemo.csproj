@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DotNetMastery.Chapter10.DataDemo</RootNamespace>
+    <AssemblyName>DataDemo</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\solutions\ch10\Ch10.Solutions.csproj" />
+  </ItemGroup>
+</Project>

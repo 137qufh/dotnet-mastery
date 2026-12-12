@@ -28,5 +28,8 @@
     <PackageVersion Include="Grpc.Net.Client" Version="2.85.0" />
     <!-- JwtBearer 11.0.1 pulls 10.0.2, which NuGetAudit rejects (GHSA-jhxf-6qff-p2jg). -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
+    <PackageVersion Include="Dapper" Version="2.1.100" />
+    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
   </ItemGroup>
 </Project>
