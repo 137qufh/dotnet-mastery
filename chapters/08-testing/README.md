@@ -1,21 +1,42 @@
 # 08 测试
 
-状态：**未编写**。
+状态：**已完成**。
 
-## 要建立的判断
+xUnit v3 的 `[Fact]`、`[Theory]` 和夹具决定一组测试怎么跑。Microsoft.Testing.Platform 是这个仓库的宿主，VSTest 是另一套总结文本，Stryker 5.2 仍站在 VSTest 那一侧。断言锁行为：区间怎么并、平局日取哪一天、空白消息发不发送。属性测试在小范围里抽输入。快照锁住一天的文本，时钟先清洗。
 
-xUnit 的 `[Fact]` 和 `[Theory]` 你已经在用。这一章讲的是设计：测行为而不是私有方法的行数；一个断言失败应当指出哪一条契约破了。测试替身（mock）用于你拥有的边界，不用于值对象。属性测试（property-based）在输入空间里找反例，适合第 1 章那种「平局取更早的一天」的规则。快照测试锁住一大段输出，适合报表，不适合会因时间而变的值，除非时间是注入的。
+示例 [`TestDemo`](examples/TestDemo/Program.cs) 打印 `merged=1..4`、`busy=2026-12-05`、`roll=2,1`、`due=True waiting=False` 和 `band=A/F`。它以 `TestDemo: ok` 结束。
 
-第 1 章已经遇到一个具体限制：把落单代理项放进 `[InlineData]` 时，测试主机会重新编码参数，断言会看到别的字符串。理论数据不是源代码字面量的透明通道。
+## 阅读顺序
 
-## 为什么不放在第 0 章
+1. [xUnit v3 的模型](lessons/01-xunit.md)
+2. [Microsoft.Testing.Platform 和 VSTest](lessons/02-platform.md)
+3. [测试设计](lessons/03-design.md)
+4. [手写替身和 NSubstitute](lessons/04-doubles.md)
+5. [属性测试和缩小](lessons/05-properties.md)
+6. [快照和清洗](lessons/06-snapshots.md)
+7. [时间、随机和 IO 接缝](lessons/07-seams.md)
+8. [集成测试和容器](lessons/08-integration.md)
+9. [Stryker 突变](lessons/09-mutation.md)
+10. [覆盖率，以及它为什么会说谎](lessons/10-coverage.md)
+11. [不稳定的测试](lessons/11-flakes.md)
+12. [检查点](lessons/12-checkpoint.md)
+13. [项目：日志的属性和快照](lessons/13-project-journal.md)
 
-裁判要先存在，所以第 0 章就有 xUnit。设计测试需要失败模式：异步、时间、外部进程、发布配置。那些到这一章才齐。放得更早，内容会退化成「如何安装测试框架」。
+## 动手
+
+```bash
+dotnet run --project chapters/08-testing/examples/TestDemo
+dotnet test --project chapters/08-testing/tests/Ch08.Tests.csproj
+```
+
+不传 `CourseMode` 时测试引用练习。对照解答：
+
+```bash
+dotnet test --project chapters/08-testing/tests/Ch08.Tests.csproj -p:CourseMode=Solution
+```
+
+练习在 [`exercises/ch08`](../../exercises/ch08)。解答在 [`solutions/ch08`](../../solutions/ch08)。健康检查宿主在 [`host/HealthHost`](host/HealthHost)，由测试项目引用，不作为示例启动。
 
 ## 交给锻坊的一层
 
-用属性测试锁住日志的状态转换（添加、重名、平局日）。用快照锁住报表文本。替身只出现在你将要引入的出站边界上，不出现在 `JournalEntry` 上。
-
-## 前置
-
-第 1 章的契约，第 5 章的取消，第 7 章「发布物可以和调试运行不同」。
+平局日取更早的日期，一天的报表文本用快照锁住，时钟行先清洗。通知和存储用替身。区间合并用属性测试守住「覆盖的点不变、相接的闭区间要并」。

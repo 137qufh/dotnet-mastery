@@ -5,14 +5,19 @@
   </PropertyGroup>
   <ItemGroup>
     <!--
-      Latest stable on nuget.org as of 2026-12-04.
-      The SDK 11.0.100 xunit v3 template still writes 3.2.2.
-      That template pin is behind the feed, so the course pins the feed.
+      xUnit v3 is pinned to the feed, not the SDK template (the template still writes 3.2.2).
+      4.0.4 matches Verify.XunitV3 33.9.0. The 2026-12-04 pin was 4.0.3.
     -->
-    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
+    <PackageVersion Include="CsCheck" Version="5.0.2" />
+    <PackageVersion Include="Verify.XunitV3" Version="33.9.0" />
+    <PackageVersion Include="NSubstitute" Version="6.2.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
+    <PackageVersion Include="Testcontainers" Version="4.17.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
   </ItemGroup>
 </Project>
