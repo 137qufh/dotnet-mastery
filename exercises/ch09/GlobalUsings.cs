@@ -1,0 +1,13 @@
+global using System.Collections.Concurrent;
+global using System.Globalization;
+global using System.IdentityModel.Tokens.Jwt;
+global using System.Security.Claims;
+global using System.Text;
+global using Microsoft.AspNetCore.Authentication.JwtBearer;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.Extensions.Caching.Hybrid;
+global using Microsoft.Extensions.Options;
+global using Microsoft.Extensions.Primitives;
+global using Microsoft.IdentityModel.Tokens;
+global using Grpc.Core;

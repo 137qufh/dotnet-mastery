@@ -64,6 +64,13 @@
   <Folder Name="/chapters/08-testing/tests/">
     <Project Path="chapters/08-testing/tests/Ch08.Tests.csproj" />
   </Folder>
+  <Folder Name="/chapters/09-aspnetcore/" />
+  <Folder Name="/chapters/09-aspnetcore/examples/">
+    <Project Path="chapters/09-aspnetcore/examples/ApiDemo/ApiDemo.csproj" />
+  </Folder>
+  <Folder Name="/chapters/09-aspnetcore/tests/">
+    <Project Path="chapters/09-aspnetcore/tests/Ch09.Tests.csproj" />
+  </Folder>
   <Folder Name="/exercises/" />
   <Folder Name="/exercises/ch00/">
     <Project Path="exercises/ch00/Ch00.Exercises.csproj" />
@@ -101,6 +108,9 @@
   <Folder Name="/exercises/ch08/">
     <Project Path="exercises/ch08/Ch08.Exercises.csproj" />
   </Folder>
+  <Folder Name="/exercises/ch09/">
+    <Project Path="exercises/ch09/Ch09.Exercises.csproj" />
+  </Folder>
   <Folder Name="/solutions/" />
   <Folder Name="/solutions/ch00/">
     <Project Path="solutions/ch00/Ch00.Solutions.csproj" />
@@ -137,6 +147,9 @@
   </Folder>
   <Folder Name="/solutions/ch08/">
     <Project Path="solutions/ch08/Ch08.Solutions.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch09/">
+    <Project Path="solutions/ch09/Ch09.Solutions.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/self-check/">

@@ -6,17 +6,20 @@ public class SequenceTests
     public async Task Steps_are_written_around_the_pauses()
     {
         var log = new List<string>();
-        var first = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var second = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        // Default completion runs the await continuation on this thread, before SetResult returns.
+        // RunContinuationsAsynchronously would queue that write on the pool, and a yield loop can miss it.
+        var first = new TaskCompletionSource();
+        var second = new TaskCompletionSource();
         Task running = AsyncSequence.RunAsync(log, first.Task, second.Task);
         Assert.Equal(["start"], log);
         Assert.False(running.IsCompleted);
         first.SetResult();
-        await WaitForAsync(() => log.Count == 2);
         Assert.Equal(["start", "middle"], log);
+        Assert.False(running.IsCompleted);
         second.SetResult();
-        await running;
         Assert.Equal(["start", "middle", "end"], log);
+        Assert.True(running.IsCompletedSuccessfully);
+        await running;
     }
 
     [Fact]
@@ -35,15 +38,5 @@ public class SequenceTests
         var log = new List<string>();
         await AsyncSequence.RunAsync(log, Task.CompletedTask, Task.CompletedTask);
         Assert.Equal(["start", "middle", "end"], log);
-    }
-
-    private static async Task WaitForAsync(Func<bool> ready)
-    {
-        for (int i = 0; i < 1000 && !ready(); i++)
-        {
-            await Task.Yield();
-        }
-
-        Assert.True(ready());
     }
 }
