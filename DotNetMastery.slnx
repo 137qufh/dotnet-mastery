@@ -57,6 +57,13 @@
   <Folder Name="/chapters/07-runtime/tests/">
     <Project Path="chapters/07-runtime/tests/Ch07.Tests.csproj" />
   </Folder>
+  <Folder Name="/chapters/08-testing/" />
+  <Folder Name="/chapters/08-testing/examples/">
+    <Project Path="chapters/08-testing/examples/TestDemo/TestDemo.csproj" />
+  </Folder>
+  <Folder Name="/chapters/08-testing/tests/">
+    <Project Path="chapters/08-testing/tests/Ch08.Tests.csproj" />
+  </Folder>
   <Folder Name="/exercises/" />
   <Folder Name="/exercises/ch00/">
     <Project Path="exercises/ch00/Ch00.Exercises.csproj" />
@@ -91,6 +98,9 @@
   <Folder Name="/exercises/ch07-trim/">
     <Project Path="exercises/ch07-trim/Ch07.Trim.csproj" />
   </Folder>
+  <Folder Name="/exercises/ch08/">
+    <Project Path="exercises/ch08/Ch08.Exercises.csproj" />
+  </Folder>
   <Folder Name="/solutions/" />
   <Folder Name="/solutions/ch00/">
     <Project Path="solutions/ch00/Ch00.Solutions.csproj" />
@@ -124,6 +134,9 @@
   </Folder>
   <Folder Name="/solutions/ch07-trim/">
     <Project Path="solutions/ch07-trim/Ch07.Trim.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch08/">
+    <Project Path="solutions/ch08/Ch08.Solutions.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/self-check/">

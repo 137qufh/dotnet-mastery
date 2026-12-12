@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>DotNetMastery.Chapter08.Health</RootNamespace>
+    <AssemblyName>DotNetMastery.Chapter08.Health</AssemblyName>
+  </PropertyGroup>
+</Project>
