@@ -43,7 +43,7 @@ Hub 用 UTC 的今天当日期，不接收 `CreateBody.Day`。
 `/catalog` 输出缓存，`/stats` 混合缓存，两次调用工厂或处理器只跑一次。
 `/events` 在间隔为 0 时写三帧；客户端取消后停在第一帧；一分钟两个许可，未满窗口是 429。
 `/openapi/v1.json` 匿名，包含 `/entries` 和 `/legacy/entries/{id}`。
-短签名密钥让宿主在 `StartAsync` 或 `CreateClient` 时抛 `OptionsValidationException`。
+短签名密钥让宿主在 `StartAsync` 时抛 `OptionsValidationException`。
 
 持久化仍是进程里的字典。
 下一章可以换掉 `JournalStore` 的内部，而不改这些状态码。

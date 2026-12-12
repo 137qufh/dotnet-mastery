@@ -23,9 +23,10 @@
 假方案适合密钥根本不该出现在测试进程的时候。
 这里密钥本来就是测试配置的一部分。
 
-`CreateClient()` 会启动宿主。
-选项不合法时，启动抛 `OptionsValidationException`，测试连客户端都拿不到。
-这比先拿到客户端再看 500 更接近 `ValidateOnStart` 的含义。
+`CreateClient()` 会启动宿主，用来发请求。
+选项不合法时不要靠它取异常。
+`DeferredHost.StartAsync` 可能在 `Run` 释放宿主之后再解析服务，把 `OptionsValidationException` 换成 `ObjectDisposedException`。
+那几条测试对 `Build` 的结果调用 `StartAsync`。
 
 ## 不要把集成测试写成睡眠
 
@@ -116,7 +117,7 @@ dotnet run --project chapters/09-aspnetcore/examples/ApiDemo -c Release
 1. 用 TestServer 代替 Kestrel。管道仍是 `JournalApplication` 的那条。
 2. 否则容器里有两个 `TimeProvider`，限流器可能还是系统时钟。
 3. 真签名。密钥是测试配置，坏令牌另有一条 401。
-4. 不存在。`CreateClient` 在启动时抛 `OptionsValidationException`。
+4. 这些测试不调用 `CreateClient`。`StartAsync` 直接抛 `OptionsValidationException`。
 5. 测试项目始终编译。产品方法在练习里抛 `NotImplementedException`。
 
 </details>

@@ -69,6 +69,21 @@ Windows 和 Ubuntu 的 CI 因此不必争用固定端口。
 所以等待点放在存储调用之前，这是测试缝，不是生产路径。
 生产的 `Build` 不注册 `HoldGate`，`GetService` 得到 null，创建不会停。
 
+## 一次请求的寿命
+
+Kestrel 接受连接，把这次请求的 `HttpContext` 交给管道。
+`HttpContext.RequestAborted` 在两件事上完成：客户端取消，或者宿主停止。
+SSE 的 `Delay` 用的是 Minimal API 注入的那个标记，它就是 `RequestAborted`。
+断开测试取消的是客户端的 `GetAsync`。
+停机测试释放的是工厂，从而 `StopAsync`。
+两条路径都要让还在等待的工作结束，但停的不是同一种调用。
+断开之后已经写出的第一帧留在已发送的字节里，服务器不再写第二帧。
+停机发生在 `Add` 之前，所以客户端不会收到 201。
+`Run` 的 `finally` 会释放宿主。
+这就是 `DeferredHost` 在启动失败时可能看见已释放容器的原因，细节在选项那一节。
+这里要记住的是：停机和启动失败都会释放 `IServiceProvider`。
+还要再用它解析服务，得到的是 `ObjectDisposedException`，对象名是 `IServiceProvider`。
+
 ## 常见错误
 
 - 测试绑定 `localhost:5000`。两个程序集并行时端口被占。

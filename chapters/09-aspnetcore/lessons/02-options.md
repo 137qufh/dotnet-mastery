@@ -34,7 +34,8 @@
 - `EventInterval` 不能是负的。
 
 `ValidateOnStart` 把这次检查挪到宿主启动，而不是第一次有人读选项的时候。
-`JournalFactory` 把 `SigningKey` 设成 `short` 再 `CreateClient()`，抛的是：
+测试直接 `JournalApplication.Build` 再 `StartAsync`。
+短密钥抛的是：
 
 ```text
 OptionsValidationException
@@ -88,7 +89,35 @@ SigningKey must be at least 32 bytes.
 31 字节的密钥失败，32 和 64 成功。
 间隔恰好为 0 成功，负的一秒失败。
 这些边界在 `LimiterTests` 和 `TableTests` 里，不需要把宿主拉起来。
-宿主那一条只保留「短密钥让 `CreateClient` 抛 `OptionsValidationException`」，避免每一档长度都支付一次启动。
+宿主那一条只保留「短密钥让 `StartAsync` 抛 `OptionsValidationException`」，避免每一档长度都支付一次启动。
+
+## 工厂会把这次异常换掉
+
+`WebApplicationFactory.CreateClient` 不直接调用你的 `StartAsync`。
+它包了一层 `DeferredHost`。
+`Program.Main` 在另一条线程上 `Run`。
+`ValidateOnStart` 失败时，`Run` 的 `finally` 会释放宿主，包括 `IServiceProvider`。
+真正的 `OptionsValidationException` 被放进一个 `TaskCompletionSource`。
+`DeferredHost.StartAsync` 紧接着做的是：
+
+```csharp
+_host.Services.GetRequiredService<IHostApplicationLifetime>()
+```
+
+如果释放先发生，这一行抛的是：
+
+```text
+System.ObjectDisposedException: Cannot access a disposed object.
+Object name: 'IServiceProvider'.
+```
+
+Windows 上整套并行测试跑到这里时，这条竞态输了。
+`A_short_signing_key_fails_at_start` 和 `A_zero_maximum_fails_at_start` 期望验证异常，实际拿到的是上面的释放异常。
+Ubuntu 同一次提交赢了竞态，所以看到的仍是 `OptionsValidationException`。
+这不是 EventLog 自己抛出的类型，而是启动失败之后工厂又去用已经释放的容器。
+Windows 默认宿主会晚一点登记事件日志，失败路径更慢，更容易输。
+合同仍然是验证异常。
+所以这两条测试不走 `CreateClient`，而是对 `Build` 出来的应用调用 `StartAsync`，异常就是宿主抛出的那一个。
 
 ## 常见错误
 
@@ -97,6 +126,7 @@ SigningKey must be at least 32 bytes.
 - 把签名密钥的长度检查放在发令牌的地方，宿主却能带着空密钥启动。
 - 用 `Reload` 之前的赋值当作监视器已经更新。这次的内存配置不是这样。
 - 在端点里继续读 `IConfiguration` 的魔法字符串，选项类成了摆设。
+- 用 `CreateClient` 断言 `ValidateOnStart` 的异常类型。工厂的 `DeferredHost` 可能先碰到已释放的 `IServiceProvider`。
 
 ## 可运行的例子
 

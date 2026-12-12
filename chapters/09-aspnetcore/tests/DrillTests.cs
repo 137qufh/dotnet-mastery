@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR.Client;
 
@@ -175,11 +176,23 @@ public class DrillTests
     }
 
     [Fact]
-    public void A_negative_interval_fails_the_host()
+    public async Task A_negative_interval_fails_the_host()
     {
-        using var factory = new JournalFactory { EventInterval = "-00:00:01" };
-        OptionsValidationException ex = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
-        Assert.Contains("EventInterval must not be negative.", ex.Message, StringComparison.Ordinal);
+        WebApplication app = JournalApplication.Build(
+        [
+            "--Journal:SigningKey=" + JournalFactory.Key,
+            "--Journal:MaxTitleLength=80",
+            "--Journal:EventInterval=-00:00:01",
+        ]);
+        try
+        {
+            OptionsValidationException ex = await Assert.ThrowsAsync<OptionsValidationException>(() => app.StartAsync(TestContext.Current.CancellationToken));
+            Assert.Contains("EventInterval must not be negative.", ex.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await app.DisposeAsync();
+        }
     }
 
     [Fact]

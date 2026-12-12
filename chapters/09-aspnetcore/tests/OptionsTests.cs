@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -7,18 +8,22 @@ namespace DotNetMastery.Chapter09.Tests;
 public class OptionsTests
 {
     [Fact]
-    public void A_short_signing_key_fails_at_start()
+    public async Task A_short_signing_key_fails_at_start()
     {
-        using var factory = new JournalFactory { SigningKey = "short" };
-        OptionsValidationException ex = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
+        OptionsValidationException ex = await StartRejected(
+            "--Journal:SigningKey=short",
+            "--Journal:MaxTitleLength=80",
+            "--Journal:EventInterval=00:00:01");
         Assert.Contains("SigningKey must be at least 32 bytes.", ex.Message, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void A_zero_maximum_fails_at_start()
+    public async Task A_zero_maximum_fails_at_start()
     {
-        using var factory = new JournalFactory { MaxTitleLength = "0" };
-        OptionsValidationException ex = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
+        OptionsValidationException ex = await StartRejected(
+            "--Journal:SigningKey=" + JournalFactory.Key,
+            "--Journal:MaxTitleLength=0",
+            "--Journal:EventInterval=00:00:01");
         Assert.Contains("MaxTitleLength must be 1..200.", ex.Message, StringComparison.Ordinal);
     }
 
@@ -50,5 +55,21 @@ public class OptionsTests
         config.Reload();
         Assert.Equal("12", config["Journal:MaxTitleLength"]);
         Assert.Equal(12, monitor.CurrentValue.MaxTitleLength);
+    }
+
+    private static async Task<OptionsValidationException> StartRejected(params string[] args)
+    {
+        // WebApplicationFactory.CreateClient goes through DeferredHost.StartAsync, which
+        // reads IServiceProvider after Run's finally has disposed a failed host. That race
+        // surfaces ObjectDisposedException and hides OptionsValidationException.
+        WebApplication app = JournalApplication.Build(args);
+        try
+        {
+            return await Assert.ThrowsAsync<OptionsValidationException>(() => app.StartAsync(TestContext.Current.CancellationToken));
+        }
+        finally
+        {
+            await app.DisposeAsync();
+        }
     }
 }

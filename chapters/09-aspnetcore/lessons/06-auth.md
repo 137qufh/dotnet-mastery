@@ -89,6 +89,30 @@ gRPC 的 `JournalBridge` 标了 `AllowAnonymous`。
 200 的 `id` 仍是 1，标签仍是 `work`，变的只有标题。
 令牌本身没有打印出来。示例只写 `Bearer <jwt>`，避免把签名密钥的材料留在课文的「成功输出」里。
 
+## 验证参数
+
+`AddJwtBearer` 里实际写下的是这些：
+
+- `MapInboundClaims = false`。`sub` 保持 `sub`。默认映射会把它收成 `ClaimTypes.NameIdentifier` 那种长名字，`Subjects.Current` 就读不到。
+- `ValidateIssuer`、`ValidIssuer = dotnet-mastery`。
+- `ValidateAudience`、`ValidAudience = journal`。
+- `ValidateLifetime = true`。
+- `ValidateIssuerSigningKey = true`。密钥只在 UTF-8 长度至少 32 时放进 `IssuerSigningKey`。更短的配置到不了这里，启动已经被选项验证拒绝。
+- `ClockSkew = 1 分钟`。`NameClaimType = sub`。
+
+`JournalTokens.Create` 把 `nbf` 设成现在减去一分钟，`exp` 设成现在加一小时。
+这样发出的令牌在本机立刻有效，不靠时钟偏移去补。
+偏移的作用是：对方时钟快一点时，`nbf` 还在未来几秒的令牌仍然接受；刚过期不到偏移量的令牌也仍然接受。
+设成 `TimeSpan.Zero` 之后，两台机器差两秒就可能把一张刚签的令牌判成还没生效。
+本章留了一分钟，测试不把「差一秒就 401」当成合同。
+
+回退策略 `RequireAuthenticatedUser` 是「有没有登录」，不是「能不能改这一条」。
+框架里的资源授权是 `IAuthorizationHandler<TRequirement, TResource>`，由 `AuthorizeAsync(user, resource, policy)` 调用，失败通常写成 403。
+本章没有登记那种处理器。
+端点在回退策略已经放出 `ClaimsPrincipal` 之后调用 `EntryGate`。
+403 如果从授权中间件写出来，陌生人就能把 403 和 404 分开。
+把决定留在端点里，状态码才由 `EntryGate.StatusCode` 统一成 404。
+
 ## 常见错误
 
 - Hidden 返回 403。递增 id 会让陌生人扫出哪些号有条目。
