@@ -49,7 +49,7 @@ Stryker 在 VSTest 小项目上，从只测 `Band(95)` 的 16.67% 到补边界�
 
 ## 练习模式留下哪五条
 
-`CourseMode=Exercise` 时本章套件是 173 失败、5 通过、1 跳过，退出码 2。
+`CourseMode=Exercise` 时本章套件是 174 失败、5 通过、1 跳过，退出码 2。
 通过的五条不调用练习存根：
 
 - `ClassOriginTests.The_class_fixture_is_the_injected_instance`

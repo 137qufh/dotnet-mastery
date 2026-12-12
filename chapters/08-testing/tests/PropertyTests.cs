@@ -29,6 +29,23 @@ public class PropertyTests
     }
 
     [Fact]
+    public void Adding_intervals_matches_the_covered_point_model()
+    {
+        Gen<(List<Interval> Actual, HashSet<int> Model)> initial = Gen.Int[0, 0].Select(_ =>
+            (new List<Interval>(), new HashSet<int>()));
+        GenOperation<List<Interval>, HashSet<int>> add = IntervalGen.Operation<List<Interval>, HashSet<int>>(
+            (actual, interval) => actual.Add(interval),
+            (model, interval) =>
+            {
+                for (int point = interval.Start; point <= interval.End; point++)
+                {
+                    model.Add(point);
+                }
+            });
+        initial.SampleModelBased(add, static (actual, model) => Covered(IntervalMerge.Merge(actual)).SetEquals(model));
+    }
+
+    [Fact]
     public void The_planted_merger_shrinks_to_a_touching_pair()
     {
         Gen<Interval> points = Gen.Int[0, 4].Select(point => new Interval(point, point));
@@ -41,10 +58,10 @@ public class PropertyTests
         Assert.Contains("Start = 1, End = 1", text, StringComparison.Ordinal);
     }
 
-    private static bool SamePoints(IReadOnlyList<Interval> left, IReadOnlyList<Interval> right)
+    private static HashSet<int> Covered(IReadOnlyList<Interval> intervals)
     {
         var points = new HashSet<int>();
-        foreach (Interval interval in left)
+        foreach (Interval interval in intervals)
         {
             for (int point = interval.Start; point <= interval.End; point++)
             {
@@ -52,17 +69,11 @@ public class PropertyTests
             }
         }
 
-        var merged = new HashSet<int>();
-        foreach (Interval interval in right)
-        {
-            for (int point = interval.Start; point <= interval.End; point++)
-            {
-                merged.Add(point);
-            }
-        }
-
-        return points.SetEquals(merged);
+        return points;
     }
+
+    private static bool SamePoints(IReadOnlyList<Interval> left, IReadOnlyList<Interval> right) =>
+        Covered(left).SetEquals(Covered(right));
 
     private static bool NotTouching(Interval[] merged)
     {

@@ -65,6 +65,39 @@ Verify 从测试目录向上只找两层来定位解决方案。
 差别是意外的空格或顺序，就改产品。
 不要为了让测试绿而把清洗写成「整文件替换成空」。
 
+## Windows 上的回车
+
+Ubuntu 的同一次提交，两份快照是绿的。
+`windows-latest` 上两条都是 `VerifiedLineEndingException`：
+
+```text
+Verified file must use \n line endings, but it contains a \r (carriage return).
+Path: ...\SnapshotTests.A_journal_day_matches_the_verified_text.verified.txt
+The usual cause is git checking the file out with \r\n. Add to .gitattributes:
+  *.verified.txt text eol=lf working-tree-encoding=UTF-8
+```
+
+带时钟的那份是同一句，路径换成 `SnapshotTests.A_stamp_scrubs_the_clock.verified.txt`。
+仓库里的 `*.txt text` 会跟着 Windows 的 `core.autocrlf` 把验证文件检出成 CRLF。
+正文没有变，比较在看到 `\r` 时就停了。
+
+`.gitattributes` 在 `*.txt` 之后加上：
+
+```text
+*.verified.txt text eol=lf working-tree-encoding=UTF-8
+*.received.* text eol=lf working-tree-encoding=UTF-8
+```
+
+后写的规则盖过前面的 `*.txt`。
+`eol=lf` 让检出保持 LF。
+`working-tree-encoding=UTF-8` 避免工作区再被按另一种编码转一次。
+`*.received.*` 是同一次失败写出来的草稿，不让它在 Windows 上带着 CR 再被拿去对比。
+
+异常文本里还写了另一条路：让 Verify 容忍换行。
+那会把 CRLF 和 LF 当成同一份合同。
+这次不打开它。
+行尾是检出规则，不是报表里该被洗掉的噪声。
+
 ## 常见错误
 
 - 把 `.received.txt` 提交进仓库，和 verified 一起比。
@@ -72,6 +105,7 @@ Verify 从测试目录向上只找两层来定位解决方案。
 - 在 CI 上依赖图形差异工具。用 `DisableDiff`。
 - 快照一份会变的 GUID 或临时目录。每次都是新文件。
 - 用快照代替一个本来就该是 `Equal` 的数字。`Band(90)` 就是 `"A"`。
+- 打开换行容忍，把 Windows 检出的 `\r` 藏起来。行尾写进 `.gitattributes`。
 
 ## 可运行的例子
 

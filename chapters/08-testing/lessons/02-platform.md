@@ -13,9 +13,9 @@ VSTest 是旧的 `dotnet test` 协议，很多工具还假设它在。
 Running tests from .../DotNetMastery.Chapter08.Tests.dll (net11.0|x64)
 skipped ... Alpine_echoes_when_docker_is_available
 Test run summary: Passed!
-  total: 179
+  total: 180
   failed: 0
-  succeeded: 178
+  succeeded: 179
   skipped: 1
 ```
 

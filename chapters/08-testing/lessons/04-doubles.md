@@ -71,6 +71,36 @@ Received.InOrder(() =>
 `Arg.Any<string>()` 表示任意字符串都不该出现。
 写成 `DidNotReceive().Notify("hello")` 会放过一次 `" "` 或别的文本。
 
+## 只验证调用，重构也救不了
+
+`NoteFile.Save` 的合同是：写入修剪后的正文，并把这段正文返回。
+下面这种替身只问「写过没有」：
+
+```csharp
+ITextStore store = Substitute.For<ITextStore>();
+NoteFile.Save(store, "note", "  body  ");
+store.Received().Write("note", Arg.Any<string>());
+```
+
+`Arg.Any<string>()` 让 `"  body  "` 和 `"body"` 都算通过。
+返回值没有断言。
+实现可以写出未修剪的文本、返回空字符串，测试仍绿。
+这就是替身用过了：它锁的是「有一次调用」，不是笔记里留下了什么。
+
+套件里的写法换成 `MemoryTextStore`：
+
+```csharp
+var store = new MemoryTextStore();
+string stored = NoteFile.Save(store, "note", "  body  ");
+Assert.Equal("body", stored);
+Assert.Equal("body", store.Read("note"));
+```
+
+返回值和读回是同一份正文。
+未修剪的写入会让 `Read` 对不上。
+NSubstitute 仍然适合「这次不该调用」和「两次调用的顺序」。
+一旦你要看写进去的值，列表或内存存储比 `Arg.Any` 清楚。
+
 ## 常见错误
 
 - 给 `Interval` 或 `Grade` 做接口，只为了能 `Substitute.For`。

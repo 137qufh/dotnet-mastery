@@ -57,6 +57,40 @@ CsCheck.CsCheckException: Set seed: "ePhY9gTzo8k1" or -e CsCheck_Seed=ePhY9gTzo8
 `Touches` 对 `int.MaxValue` 单独返回真，避免 `end + 1` 绕回。
 那一个点由单元测试锁，不交给这个生成器。
 
+## 生成器先保证形状
+
+`Interval` 的构造要求 `end >= start`。
+生成器如果先独立抽两个 `int` 再组装，缩小会停在「终点小于起点」上，属性还没碰到合并。
+所以起点和终点是连着抽的：
+
+```csharp
+Gen.Int[-3, 3].SelectMany(start =>
+    Gen.Int[start, Math.Min(start + 3, 6)].Select(end => new Interval(start, end)));
+```
+
+`SelectMany` 让终点的范围依赖起点。
+数组是 `IntervalGen.Array[0, 5]`，空数组也在里面。
+种下缺陷的那条不用这个生成器。
+它用 `Gen.Int[0, 4]` 做成点区间，数组长度只允许 2 或 3。
+范围再窄，缩小才走得到「只剩两个相邻的点」，而不是停在一段很长的区间上。
+
+## 有状态的模型
+
+`Sample` 一次看一整组区间。
+`SampleModelBased` 看一串操作。
+实际状态是 `List<Interval>`，模型是这些区间覆盖的 `HashSet<int>`。
+初始两边都空。
+唯一的操作是「再加一段」：列表收进这段，集合收进它的每个整数。
+每一步之后比较 `Merge` 覆盖的点和模型是否相同。
+
+正确实现按默认的 100 次跑过了。
+模型和合并各自记账。
+CsCheck 的合同是：两边不相等时，把初始状态和操作序列缩到更短。
+这次模型测试没有失败，所以没有一份模型缩小的文本。
+种下缺陷的缩小文本仍是上面那两个点。
+点集合那条 `Sample` 抓的是同一条不变量，只是输入一次给齐。
+一条失败时你看到的是数组，另一条失败时你看到的是操作序列。
+
 ## 常见错误
 
 - 生成器的范围是整个 `int`。缩小要走很久，失败文本也看不出结构。

@@ -36,10 +36,6 @@ Windows 上任务碰巧已经失败并且没有别的根，事件就出现了。
 集合夹具如果只读，顺序无关。
 如果每个测试都往同一个列表里加元素再断言长度，长度取决于谁已经跑完。
 
-容器和 Docker 不在时，应当跳过，而不是失败。
-失败会在没有 Docker 的 Windows 运行器上变成红，在有 Docker 的 Ubuntu 上变成绿。
-那也是不稳定，只是按机器分，不按毫秒分。
-
 修不稳定测试时，先找谁和谁在赛跑，或者谁还握着根。
 把那份顺序写进代码。
 放宽断言，例如「有时是 ui 有时是 none 都算对」，会把真的回归藏起来。
@@ -64,13 +60,35 @@ Ubuntu 打出 `unobserved-type=none`。
 两处的期望字符串都还在。
 没有改成「ui 或 none 都可以」。
 
+## Windows 上的两件环境失败
+
+同一提交也可以一边绿一边红，而两边都没有在赛跑。
+第 8 章第一次上 CI 时，Ubuntu 全绿，`windows-latest` 红了三条。都不是计时。
+
+快照两条是 `VerifiedLineEndingException`：验证文件里有 `\r`。
+Git 在 Windows 上按 `*.txt text` 把 `*.verified.txt` 检出成 CRLF。
+正文和 Ubuntu 相同。
+修法写在 `.gitattributes`：`*.verified.txt` 和 `*.received.*` 都是 `text eol=lf`。
+不打开 Verify 的换行容忍。容忍会让错误的检出也变绿。细节在 [快照](06-snapshots.md)。
+
+容器那条是 `DockerImageNotFoundException`，响应 `No such image: alpine:3.20`。
+日志里先连上 `npipe://./pipe/docker_engine`，操作系统是 Windows Server，然后 `no matching manifest for windows(10.0.26100)/amd64`。
+`docker info` 的退出码是 0，所以「Docker 在不在」挡不住它。
+要问的是守护进程的 `OSType` 是不是 `linux`。
+不是就跳过，并在原因里写上实际的值。细节在 [集成测试](08-integration.md)。
+
+这三处和上面两件竞态的共同点是：同一提交，两台机器结果不同。
+不同点是，这里没有谁和谁在赛跑。
+一边是检出规则，一边是容器的操作系统。
+放宽断言解决不了它们。
+
 ## 常见错误
 
 - 用睡眠把失败率压低，然后说测试稳定了。
 - 在已经完成的任务上断言 `ConfigureAwait(false)` 换了线程。
 - 在任务还被线程池引用时就断言终结器跑过了。
 - 并行测试共享一个可变列表，再断言精确个数。
-- 把环境缺失写成失败。Docker 不在应当跳过。
+- 把环境差异写成失败，或用更宽的断言把它盖住。CRLF 用 `eol=lf`。Windows 容器用 `OSType` 跳过。
 
 ## 可运行的例子
 
