@@ -54,9 +54,7 @@ ORDER BY "e"."Id"
 拆分查询有数据时的第二条不是 `LEFT JOIN`。
 它是 `INNER JOIN`：父行已经在第一条里，第二条只取对得上的标签。
 空库没有父行，第二条不发。
-`Split_of_an_empty_store_is_two_commands` 这个名字容易让人期待 2。
-实测是 1。
-测试把期望写成 1，名字留着提醒「不要凭名字猜条数」。
+`Split_of_an_empty_store_is_one_command` 断言这次的命令数是 1。
 
 `Include` 的空库仍是 1。
 一条 `LEFT JOIN` 可以合法地返回零行。

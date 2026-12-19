@@ -53,7 +53,7 @@ public class DrillTests
     }
 
     [Fact]
-    public async Task Split_of_an_empty_store_is_two_commands()
+    public async Task Split_of_an_empty_store_is_one_command()
     {
         await using MemoryDb db = await MemoryDb.Open(TestContext.Current.CancellationToken);
         Assert.Empty(await EntryReader.LoadSplit(db.Context, TestContext.Current.CancellationToken));
