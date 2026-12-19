@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DotNetMastery.Chapter12.DiagnosticsDemo</RootNamespace>
+    <AssemblyName>DiagnosticsDemo</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\..\..\solutions\ch12\Ch12.Solutions.csproj" />
+  </ItemGroup>
+</Project>

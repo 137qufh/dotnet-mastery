@@ -1,21 +1,39 @@
 # 12 诊断、容器与持续集成
 
-状态：**未编写**。
+状态：**已完成**。
 
-## 要建立的判断
+日志用 `LoggerMessage` 留下字段。指标用 `Meter`、计数器、直方图和可观察仪表。探针分成存活、就绪和启动。停止时就绪失败、存活保持成功，进行中的请求做完。镜像是多阶段的 chiseled 构建。CI 继续在 Ubuntu 和 Windows 上跑解答测试，并确认练习桩仍然失败。
 
-`dotnet-counters` 看活着的进程的速率，`dotnet-trace` 在一段时间里采样，`dotnet-dump` 在进程已经不对的时候留下堆。三者回答的问题不同，不要用转储去代替计数器。
+示例 [`DiagnosticsDemo`](examples/DiagnosticsDemo/Program.cs) 打印日志行、插值洞次数、指标、就绪和存活、收集器分类，以及 Dockerfile 问题数。最后一行是 `DiagnosticsDemo: ok`。
 
-容器是进程的文件系统和依赖边界。镜像应当能复现构建，而不是在容器里再 `dotnet publish` 一次却不固定 SDK。本仓库的 CI 已经在 Linux 和 Windows 上跑测试。这一章把**应用**的构建、测试和镜像推进流水线，并写下一份「进程卡住时先采什么」的短步骤。
+## 阅读顺序
 
-## 为什么放在最后一门技术课
+1. [结构化日志](lessons/01-logging.md)
+2. [指标](lessons/02-metrics.md)
+3. [存活、就绪和启动探针](lessons/03-health.md)
+4. [诊断工具](lessons/04-tools.md)
+5. [EventListener 和 DiagnosticListener](lessons/05-listeners.md)
+6. [容器](lessons/06-containers.md)
+7. [配置和机密](lessons/07-config.md)
+8. [容器里的体面停止](lessons/08-shutdown.md)
+9. [持续集成和可复现构建](lessons/09-ci.md)
+10. [安全和供应链](lessons/10-security.md)
+11. [诊断收集器](lessons/11-collector.md)
+12. [健康检查和体面停止的宿主](lessons/12-probes.md)
+13. [检查点](lessons/13-checkpoint.md)
+14. [项目：日志服务的诊断、探针和镜像](lessons/14-project-journal.md)
 
-要诊断的是前面搭起来的服务，要发布的也是它。工具章放在开头会变成命令清单，没有一个会停顿的程序可供采集。
+## 动手
+
+```bash
+dotnet run --project chapters/12-diagnostics-deploy/examples/DiagnosticsDemo
+dotnet test --project chapters/12-diagnostics-deploy/tests/Ch12.Tests.csproj -c Release -p:CourseMode=Solution
+```
+
+不传 `CourseMode` 时测试引用练习。练习在 [`exercises/ch12`](../../exercises/ch12)。解答在 [`solutions/ch12`](../../solutions/ch12)。Dockerfile 在 [`container/Dockerfile`](container/Dockerfile)。
+
+带星号的难题是诊断收集器，以及健康检查加体面停止的宿主。Dockerfile 校验在两个操作系统上都跑。Linux Docker 可用时，构建测试才会真正询问守护进程。
 
 ## 交给锻坊的一层
 
-容器镜像，一条构建并测试该服务的工作流，以及一份针对已知停顿的 `dotnet-trace` 步骤。环境仍是第 0 章钉住的 SDK 带。
-
-## 前置
-
-第 11 章那个能跑起来、并且会发出遥测的服务。
+结构化日志、指标、三条健康探针、停止时的排空，以及一份 chiseled 镜像和排障步骤。

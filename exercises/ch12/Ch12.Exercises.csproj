@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>DotNetMastery.Chapter12</RootNamespace>
+    <AssemblyName>DotNetMastery.Chapter12</AssemblyName>
+  </PropertyGroup>
+</Project>
