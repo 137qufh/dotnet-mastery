@@ -2,19 +2,19 @@
 
 从零写到能把运行时、框架和诊断放在同一个设计里的中文课程。练习要有数量，也要有做完之后仍然记得的难题。代码标识符用英文，课文用中文。
 
-这是课程的骨架和第 0 到第 12 章，不是整本书。后面各章只有目标和它们在毕业设计里的位置。进度表在下面，没有把没写的章节标成已完成。
+第 0 到第 12 章和毕业设计都已经写完。每一章有课文、可运行示例、练习、参考解答和本章项目。终点是能启动的锻坊服务，行为和评分在 [capstone/README.md](capstone/README.md)。
 
 ## 版本
 
-核对日期：**2026-12-04**。
+核对日期：**2026-12-19**。
 
 | 事实 | 值 | 怎么核对的 |
 | --- | --- | --- |
-| 当前 STS | .NET 11.0.0，2026-11-10 发布，支持到 2028-11-14 | [.NET 支持政策](https://dotnet.microsoft.com/platform/support/policy/dotnet-core) |
-| 当前 LTS | .NET 10，补丁 10.0.15（2026-11-10），支持到 2028-11-14 | 同一页 |
+| 当前 STS | .NET 11，2026-11-10 发布，最新补丁 11.0.1（2026-12-08），支持到 2028-11-14 | [.NET 支持政策](https://dotnet.microsoft.com/platform/support/policy/dotnet-core) |
+| 当前 LTS | .NET 10，补丁 10.0.16（2026-12-08），支持到 2028-11-14 | 同一页 |
 | 本仓库 SDK | 11.0.100，`rollForward` 为 `latestPatch`，不要预览版 | [`global.json`](global.json)，`dotnet --version` |
 | 语言 | C# 15.0 | `net11.0` 的默认值；`dotnet build -getProperty:LangVersion` 得到 `15.0` |
-| 测试 | xUnit v3，包 `xunit.v3.mtp-v2` 4.0.3，运行器 Microsoft.Testing.Platform | nuget.org；SDK 模板仍默认 v2，v3 模板还写着 3.2.2 |
+| 测试 | xUnit v3，包 `xunit.v3.mtp-v2` 4.0.4，运行器 Microsoft.Testing.Platform | nuget.org；SDK 模板仍默认 v2，v3 模板还写着 3.2.2 |
 
 两条支持线的结束日现在落在同一天。选 LTS 不会比选当前 STS 多得到几年补丁。下载页把 .NET 11 标成推荐安装，默认语言是 C# 15（联合类型、`closed` 层次、带标签的 `break` / `continue`）。课程跟这一条，不维护第二套 `net10.0` 代码。企业留在 .NET 10 通常是依赖和变更窗口，不是日历。
 
@@ -49,9 +49,9 @@ Blazor、MAUI、桌面 UI 不在主线里。它们是界面栈。这门课走语
 | [10](chapters/10-data/README.md) | EF Core、Dapper、事务 | 已完成 | 持久化和迁移 |
 | [11](chapters/11-architecture/README.md) | 架构与分布式基础 | 已完成 | 重试、缓存、追踪 |
 | [12](chapters/12-diagnostics-deploy/README.md) | 诊断、容器、CI | 已完成 | 镜像和排障步骤 |
-| [毕业设计](capstone/README.md) | 锻坊 | 未编写 | 把上面的层收成一个服务 |
+| [毕业设计](capstone/README.md) | 锻坊 | 已完成 | 把上面的层收成一个服务 |
 
-每一章已完成时，都含课文、可运行示例、广度练习、带星号的难题、参考解答和本章项目。未编写的章只有目标。
+每一章都含课文、可运行示例、广度练习、带星号的难题、参考解答和本章项目。毕业设计把这些层收成一个能启动的服务，并附设计备忘。
 
 ## 锻坊
 
@@ -69,7 +69,9 @@ dotnet run --project chapters/01-fundamentals/examples/FundamentalsDemo
 
 两个示例都应退出码 0，并分别打印 `ProbeDemo: ok` 和 `FundamentalsDemo: ok`。
 
-做练习时改 `exercises/`，然后：
+建议按章号往下读。每一章的 README 写了阅读顺序和动手命令。先自己做 `exercises/` 里的桩，再对照 `solutions/`。不要把解答抄进练习再当成自己写的。
+
+做第 1 章练习：
 
 ```bash
 dotnet test --project chapters/01-fundamentals/tests/Ch01.Tests.csproj
@@ -77,10 +79,18 @@ dotnet test --project chapters/01-fundamentals/tests/Ch01.Tests.csproj
 
 不传 `CourseMode` 时测试引用练习。桩会抛 `NotImplementedException`，所以一开始是红的。这是起点。
 
-对照解答（不要抄进去再当成自己写的）：
+对照解答：
 
 ```bash
 dotnet test --project chapters/01-fundamentals/tests/Ch01.Tests.csproj -p:CourseMode=Solution
+```
+
+读完第 12 章之后做毕业设计。先跑自检，再启动服务：
+
+```bash
+export Forge__SigningKey=0123456789abcdef0123456789abcdef
+dotnet run --project solutions/capstone -- --check
+dotnet test --project capstone/tests/Capstone.Tests.csproj -c Release -p:CourseMode=Solution
 ```
 
 整仓健康检查，也是 CI 的第一条：
@@ -98,7 +108,7 @@ chapters/          课文、示例、章节测试
 exercises/         桩。方法体只有 NotImplementedException
 solutions/         参考解答。公开签名必须和练习一致
 tests/self-check/  签名、链接、示例、桩的形状
-capstone/          终点说明
+capstone/          毕业设计说明、设计备忘、排障步骤、镜像和测试
 ```
 
 测试项目如何在两边之间切换，写在第 0 章。[`CONTRIBUTING.md`](CONTRIBUTING.md) 是维护者的检查命令。[`docs/chapter-template.md`](docs/chapter-template.md) 是新章节的结构。
@@ -122,7 +132,7 @@ capstone/          终点说明
 | 第 10 章 数据 | 有 | 有 | 有 | 有 | 持久化和迁移 |
 | 第 11 章 架构 | 有 | 有 | 有 | 有 | 重试、缓存、追踪 |
 | 第 12 章 诊断 | 有 | 有 | 有 | 有 | 镜像和排障步骤 |
-| 毕业设计 | 无 | 无 | 无 | 无 | 只有行为和评分 |
+| 毕业设计 | 有 | 有 | 有 | 有 | 锻坊服务 |
 
 ## 许可证
 

@@ -93,6 +93,7 @@ public class RepositoryTests
     public void ChapterTestProjectsCanSwitchCourseMode()
     {
         string[] projects = Directory.EnumerateFiles(Path.Combine(Repo.Root, "chapters"), "*.csproj", SearchOption.AllDirectories)
+            .Concat(Directory.EnumerateFiles(Path.Combine(Repo.Root, "capstone", "tests"), "*.csproj"))
             .Where(path => !Repo.IsBuildOutput(path) && path.Contains($"{Path.DirectorySeparatorChar}tests{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .ToArray();
         Assert.NotEmpty(projects);

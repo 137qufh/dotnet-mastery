@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 shopt -s nullglob
-projects=(chapters/*/tests/*.csproj)
+projects=(chapters/*/tests/*.csproj capstone/tests/*.csproj)
 if [ ${#projects[@]} -eq 0 ]; then
   echo "No chapter test projects to check."
   exit 0

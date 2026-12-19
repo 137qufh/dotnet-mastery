@@ -141,6 +141,9 @@
   <Folder Name="/exercises/ch12/">
     <Project Path="exercises/ch12/Ch12.Exercises.csproj" />
   </Folder>
+  <Folder Name="/exercises/capstone/">
+    <Project Path="exercises/capstone/Capstone.Exercises.csproj" />
+  </Folder>
   <Folder Name="/solutions/" />
   <Folder Name="/solutions/ch00/">
     <Project Path="solutions/ch00/Ch00.Solutions.csproj" />
@@ -189,6 +192,16 @@
   </Folder>
   <Folder Name="/solutions/ch12/">
     <Project Path="solutions/ch12/Ch12.Solutions.csproj" />
+  </Folder>
+  <Folder Name="/solutions/capstone/">
+    <Project Path="solutions/capstone/Capstone.Solutions.csproj" />
+  </Folder>
+  <Folder Name="/capstone/" />
+  <Folder Name="/capstone/audit-gen/">
+    <Project Path="capstone/audit-gen/Capstone.Audit.csproj" />
+  </Folder>
+  <Folder Name="/capstone/tests/">
+    <Project Path="capstone/tests/Capstone.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/self-check/">
