@@ -78,6 +78,13 @@
   <Folder Name="/chapters/10-data/tests/">
     <Project Path="chapters/10-data/tests/Ch10.Tests.csproj" />
   </Folder>
+  <Folder Name="/chapters/11-architecture/" />
+  <Folder Name="/chapters/11-architecture/examples/">
+    <Project Path="chapters/11-architecture/examples/ArchitectureDemo/ArchitectureDemo.csproj" />
+  </Folder>
+  <Folder Name="/chapters/11-architecture/tests/">
+    <Project Path="chapters/11-architecture/tests/Ch11.Tests.csproj" />
+  </Folder>
   <Folder Name="/exercises/" />
   <Folder Name="/exercises/ch00/">
     <Project Path="exercises/ch00/Ch00.Exercises.csproj" />
@@ -121,6 +128,9 @@
   <Folder Name="/exercises/ch10/">
     <Project Path="exercises/ch10/Ch10.Exercises.csproj" />
   </Folder>
+  <Folder Name="/exercises/ch11/">
+    <Project Path="exercises/ch11/Ch11.Exercises.csproj" />
+  </Folder>
   <Folder Name="/solutions/" />
   <Folder Name="/solutions/ch00/">
     <Project Path="solutions/ch00/Ch00.Solutions.csproj" />
@@ -163,6 +173,9 @@
   </Folder>
   <Folder Name="/solutions/ch10/">
     <Project Path="solutions/ch10/Ch10.Solutions.csproj" />
+  </Folder>
+  <Folder Name="/solutions/ch11/">
+    <Project Path="solutions/ch11/Ch11.Solutions.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/self-check/">

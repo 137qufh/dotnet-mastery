@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>DotNetMastery.Chapter11.Tests</RootNamespace>
+    <AssemblyName>DotNetMastery.Chapter11.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <NoWarn>$(NoWarn);CA1707;CA1711</NoWarn>
+    <CourseMode Condition="'$(CourseMode)' == ''">Exercise</CourseMode>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(CourseMode)' == 'Exercise'">
+    <ProjectReference Include="..\..\..\exercises\ch11\Ch11.Exercises.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CourseMode)' == 'Solution'">
+    <ProjectReference Include="..\..\..\solutions\ch11\Ch11.Solutions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="DotNetMastery.Chapter11.Application" />
+    <Using Include="DotNetMastery.Chapter11.Caching" />
+    <Using Include="DotNetMastery.Chapter11.Domain" />
+    <Using Include="DotNetMastery.Chapter11.Flags" />
+    <Using Include="DotNetMastery.Chapter11.Http" />
+    <Using Include="DotNetMastery.Chapter11.Infrastructure" />
+    <Using Include="DotNetMastery.Chapter11.Messaging" />
+    <Using Include="DotNetMastery.Chapter11.Resilience" />
+    <Using Include="DotNetMastery.Chapter11.Telemetry" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Time.Testing" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
